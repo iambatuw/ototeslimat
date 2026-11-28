@@ -19,7 +19,7 @@ use Webklex\PHPIMAP\ClientManager;
 class EmailCodeFetcher
 {
     /** Her klasör ve gönderen için en fazla bu kadar mail okunur. */
-    private const PER_QUERY = 10;
+    private const PER_QUERY = 6;
 
     public function __construct(private readonly CodeExtractor $extractor) {}
 
@@ -33,7 +33,18 @@ class EmailCodeFetcher
         $client = $this->connect($account);
 
         try {
-            return $this->pick($this->collect($client, $account), $account);
+            // Önce yalnızca INBOX kontrol edilir; kod buradaysa spam klasörleri için ekstra IMAP turu yapılmaz.
+            $found = $this->pick($this->collectFromFolders($client, $account, ['INBOX'], true), $account);
+            if ($found !== null || ! config('guard.scan_spam')) {
+                return $found;
+            }
+
+            $spamPaths = $this->spamFolderPaths($client);
+            if ($spamPaths === []) {
+                return null;
+            }
+
+            return $this->pick($this->collectFromFolders($client, $account, $spamPaths, false), $account);
         } catch (GuardException $e) {
             throw $e;
         } catch (Throwable $e) {
@@ -110,7 +121,7 @@ class EmailCodeFetcher
                 'username' => $account->mail_username,
                 'password' => $account->mail_password,
                 'protocol' => 'imap',
-                'timeout' => 12,
+                'timeout' => 8,
             ]);
             $client->connect();
 
@@ -121,18 +132,18 @@ class EmailCodeFetcher
     }
 
     /** @return list<array{subject: string, text: string, from: string, received_at: CarbonInterface, folder: string}> */
-    private function collect(Client $client, Account $account): array
+    private function collectFromFolders(Client $client, Account $account, array $paths, bool $failOnFirst): array
     {
         $lookback = now()->subMinutes(config('guard.email_lookback_minutes'));
         $senders = $account->senders() ?: [null];
         $messages = [];
         $seen = [];
 
-        foreach ($this->folders($client) as $index => $path) {
+        foreach ($paths as $index => $path) {
             try {
                 $folder = $client->getFolderByPath($path);
             } catch (Throwable $e) {
-                if ($index === 0) {
+                if ($failOnFirst && $index === 0) {
                     throw $e;
                 }
 
@@ -158,7 +169,7 @@ class EmailCodeFetcher
 
                     $found = $query->get();
                 } catch (Throwable $e) {
-                    if ($index === 0) {
+                    if ($failOnFirst && $index === 0) {
                         throw $e;
                     }
 
@@ -203,24 +214,20 @@ class EmailCodeFetcher
         return $messages;
     }
 
-    /** @return list<string> INBOX her zaman ilk sırada. */
-    private function folders(Client $client): array
+    /** @return list<string> Yalnızca Spam/Gereksiz klasörleri. */
+    private function spamFolderPaths(Client $client): array
     {
-        $paths = ['INBOX'];
-
-        if (! config('guard.scan_spam')) {
-            return $paths;
-        }
+        $paths = [];
 
         try {
             foreach ($client->getFolders(false) as $folder) {
                 $this->spamFolders($folder, $paths);
             }
         } catch (Throwable) {
-            // klasör listesi alınamazsa yalnızca gelen kutusu
+            return [];
         }
 
-        return array_values(array_unique($paths));
+        return array_values(array_unique(array_diff($paths, ['INBOX'])));
     }
 
     private function spamFolders($folder, array &$paths): void

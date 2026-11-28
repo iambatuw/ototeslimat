@@ -90,10 +90,17 @@ class CodeService
             throw new GuardException('Bu hesapta mail kodu yok.', 'no_mailbox');
         }
 
-        // Aynı hesabı bekleyen birkaç müşteri posta kutusunu aynı anda yormasın:
-        // bulunan kod biraz, "yok" sonucu çok kısa süre tutulur.
+        // AynÄ± hesabÄ± bekleyen birkaÃ§ mÃ¼ÅŸteri posta kutusunu aynÄ± anda yormasÄ±n:
+        // bulunan kod biraz, "yok" sonucu Ã§ok kÄ±sa sÃ¼re tutulur.
         $cacheKey = 'guard:mail-code:'.$account->id.':'.md5($account->updated_at?->timestamp.'|'.$account->codeFormat());
+        $fromCache = Cache::has($cacheKey);
         $found = Cache::get($cacheKey);
+
+        // Önbellekte bu anahtarın zaten gördüğü eski kod varsa bekletmeden hemen taze mail çek.
+        if ($fromCache && is_array($found) && $key && $key->last_code_hash === hash('sha256', $key->id.'|'.$found['code'])) {
+            Cache::forget($cacheKey);
+            $found = null;
+        }
 
         if ($found === null) {
             $found = $this->email->fetch($account);

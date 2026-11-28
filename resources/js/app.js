@@ -313,9 +313,9 @@ class CodePanel {
         this.buttons = [...root.querySelectorAll('[data-get-code]')];
         this.timer = null;
         this.run = 0;
-        const [interval, attempts] = (root.dataset.poll ?? '7,17').split(',').map(Number);
-        this.pollEvery = (interval || 7) * 1000;
-        this.pollMax = attempts || 17;
+        const [interval, attempts] = (root.dataset.poll ?? '3,30').split(',').map(Number);
+        this.pollEvery = (interval || 3) * 1000;
+        this.pollMax = attempts || 30;
         this.buttons.forEach((button) => button.addEventListener('click', () => this.load(button)));
         root.querySelector('[data-code-close]')?.addEventListener('click', () => this.close());
     }

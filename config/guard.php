@@ -24,16 +24,16 @@ return [
     | bulunan kod bu kadar saniye önbellekte tutulur. Kod bulunamazsa
     | sonuç daha kısa süre (miss) tutulur; bekleyen müşteri sık sorar.
     */
-    'email_cache_seconds' => (int) env('GUARD_EMAIL_CACHE', 20),
-    'email_miss_cache_seconds' => (int) env('GUARD_EMAIL_MISS_CACHE', 5),
+    'email_cache_seconds' => (int) env('GUARD_EMAIL_CACHE', 10),
+    'email_miss_cache_seconds' => (int) env('GUARD_EMAIL_MISS_CACHE', 1),
 
     /*
     | Kod gelmediyse müşteri ekranı kendiliğinden tekrar sorar:
     | kaç saniyede bir ve en fazla kaç kez.
     */
     'poll' => [
-        'interval_seconds' => (int) env('GUARD_POLL_INTERVAL', 7),
-        'attempts' => (int) env('GUARD_POLL_ATTEMPTS', 17),
+        'interval_seconds' => (int) env('GUARD_POLL_INTERVAL', 3),
+        'attempts' => (int) env('GUARD_POLL_ATTEMPTS', 30),
     ],
 
     /*
@@ -45,7 +45,7 @@ return [
 
     'limits' => [
         'redeem_per_minute' => (int) env('GUARD_REDEEM_LIMIT', 8),
-        'code_per_minute' => (int) env('GUARD_CODE_LIMIT', 20),
+        'code_per_minute' => (int) env('GUARD_CODE_LIMIT', 40),
     ],
 
     /*

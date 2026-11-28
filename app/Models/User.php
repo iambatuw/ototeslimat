@@ -63,7 +63,10 @@ class User extends Authenticatable
     /** Müşteriyi ayırt eden kimlik: kullanıcı adı, yoksa e-posta, yoksa ad. */
     public function handle(): string
     {
-        return $this->username ?: ($this->email ?: $this->name);
+        $username = array_key_exists('username', $this->attributes) ? $this->username : null;
+        $email = array_key_exists('email', $this->attributes) ? $this->email : null;
+
+        return $username ?: ($email ?: $this->name);
     }
 
     public function homePath(): string
