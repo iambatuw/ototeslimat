@@ -53,7 +53,9 @@
                                     <img class="tile__blur" src="{{ $cover }}" alt="" loading="lazy" referrerpolicy="no-referrer">
                                     <img class="tile__poster" src="{{ $cover }}" alt="" loading="lazy" referrerpolicy="no-referrer">
                                 @endif
-                                <span @class(['tile__badge', 'state', 'state--on' => $account->is_active])>{{ $account->is_active ? 'Kod veriyor' : 'Durduruldu' }}</span>
+                                <span class="tile__badge">
+                                    <span @class(['state', 'state--on' => $account->is_active])>{{ $account->is_active ? 'Kod veriyor' : 'Durduruldu' }}</span>
+                                </span>
                             </span>
                             <span class="tile__body">
                                 <span class="tile__title">{{ $account->title }}</span>
