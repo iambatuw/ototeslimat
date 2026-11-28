@@ -225,4 +225,58 @@
             @endif
         </section>
     </div>
+
+    @unless (! $ready && $codeRequests->isEmpty())
+    <section class="panel panel--scroll" aria-labelledby="code-requests-title">
+        <div class="panel__head">
+            <h2 id="code-requests-title">Son kod istekleri</h2>
+            <a href="{{ route('admin.logs') }}" class="btn btn--secondary btn--s">Tümünü gör</a>
+        </div>
+        @if ($codeRequests->isEmpty())
+            <div class="blank blank--s"><p>Müşteriler mail kodu veya 2FA istediğinde burada görünür.</p></div>
+        @else
+            <div class="feed">
+                <ol class="feed__list" role="list">
+                    @foreach ($codeRequests as $log)
+                        @php
+                            $ok = $log->event === 'code.issued';
+                            $m = $log->meta ?? [];
+                            $typeLabel = ($m['type'] ?? '') === '2fa' ? '2FA kodu' : 'Mail kodu';
+                            $reasonText = \App\Models\ActivityLog::REASONS[$m['reason'] ?? ''] ?? ($m['reason'] ?? 'Kod verilemedi');
+                        @endphp
+                        <li class="feed__item feed__item--{{ $ok ? 'good' : 'bad' }}">
+                            <span class="feed__icon" aria-hidden="true">
+                                <svg viewBox="0 0 20 20">{!! $ok ? '<path d="m5 10.5 3.2 3L15 6.5"/>' : '<path d="m6.5 6.5 7 7M13.5 6.5l-7 7"/>' !!}</svg>
+                            </span>
+                            <div class="feed__body">
+                                <p class="feed__title">
+                                    {{ $ok ? $typeLabel.' verildi' : $typeLabel.' alınamadı' }}
+                                    @if ($log->account)<span class="feed__what">{{ $log->account->title }}</span>@endif
+                                </p>
+                                <p class="feed__meta">
+                                    @if ($ok)
+                                        Başarılı · {{ $log->created_at->diffForHumans() }}
+                                    @else
+                                        {{ $reasonText }} · {{ $log->created_at->diffForHumans() }}
+                                    @endif
+                                </p>
+                            </div>
+                            <div class="feed__side">
+                                <time class="feed__time" datetime="{{ $log->created_at->toIso8601String() }}" title="{{ $log->created_at->format('d.m.Y H:i:s') }}">{{ $log->created_at->format('H:i') }}</time>
+                                @if ($log->user && ! $log->user->isAdmin())
+                                    <a href="{{ route('admin.customers.show', $log->user_id) }}" class="feed__who">{{ $log->user->handle() }}</a>
+                                @elseif ($log->user)
+                                    <span class="feed__who">{{ $log->user->handle() }}</span>
+                                @else
+                                    <span class="feed__who">Hızlı onay</span>
+                                @endif
+                                @if ($log->ip)<span class="feed__ip" title="IP adresi">{{ $log->ip }}</span>@endif
+                            </div>
+                        </li>
+                    @endforeach
+                </ol>
+            </div>
+        @endif
+    </section>
+    @endunless
 </x-layouts.app>
