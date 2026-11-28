@@ -238,26 +238,20 @@
             <div class="feed">
                 <ol class="feed__list" role="list">
                     @foreach ($codeRequests as $log)
-                        @php
-                            $ok = $log->event === 'code.issued';
-                            $m = $log->meta ?? [];
-                            $typeLabel = ($m['type'] ?? '') === '2fa' ? '2FA kodu' : 'Mail kodu';
-                            $reasonText = \App\Models\ActivityLog::REASONS[$m['reason'] ?? ''] ?? ($m['reason'] ?? 'Kod verilemedi');
-                        @endphp
-                        <li class="feed__item feed__item--{{ $ok ? 'good' : 'bad' }}">
+                        <li class="feed__item feed__item--{{ $log->event === 'code.issued' ? 'good' : 'bad' }}">
                             <span class="feed__icon" aria-hidden="true">
-                                <svg viewBox="0 0 20 20">{!! $ok ? '<path d="m5 10.5 3.2 3L15 6.5"/>' : '<path d="m6.5 6.5 7 7M13.5 6.5l-7 7"/>' !!}</svg>
+                                <svg viewBox="0 0 20 20">{!! $log->event === 'code.issued' ? '<path d="m5 10.5 3.2 3L15 6.5"/>' : '<path d="m6.5 6.5 7 7M13.5 6.5l-7 7"/>' !!}</svg>
                             </span>
                             <div class="feed__body">
                                 <p class="feed__title">
-                                    {{ $ok ? $typeLabel.' verildi' : $typeLabel.' alınamadı' }}
+                                    {{ (($log->meta['type'] ?? '') === '2fa' ? '2FA kodu' : 'Mail kodu').($log->event === 'code.issued' ? ' verildi' : ' alınamadı') }}
                                     @if ($log->account)<span class="feed__what">{{ $log->account->title }}</span>@endif
                                 </p>
                                 <p class="feed__meta">
-                                    @if ($ok)
+                                    @if ($log->event === 'code.issued')
                                         Başarılı · {{ $log->created_at->diffForHumans() }}
                                     @else
-                                        {{ $reasonText }} · {{ $log->created_at->diffForHumans() }}
+                                        {{ \App\Models\ActivityLog::REASONS[$log->meta['reason'] ?? ''] ?? ($log->meta['reason'] ?? 'Kod verilemedi') }} · {{ $log->created_at->diffForHumans() }}
                                     @endif
                                 </p>
                             </div>
