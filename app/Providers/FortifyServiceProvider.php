@@ -52,6 +52,8 @@ class FortifyServiceProvider extends ServiceProvider
 
         // Pasife alınmış kullanıcı doğru şifreyle de giremez. E-posta ya da kullanıcı adı ile giriş yapılabilir.
         Fortify::authenticateUsing(function (Request $request) {
+            \App\Support\Turnstile::assertValid($request, 'email');
+
             $login = Str::lower(trim((string) $request->input('email')));
             if ($login === '') {
                 return null;

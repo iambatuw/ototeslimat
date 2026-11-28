@@ -21,6 +21,7 @@
             <label class="check"><input type="checkbox" name="remember" value="1" @checked(old('remember'))> Bu cihazda açık kalsın</label>
             <a href="{{ route('password.request') }}">Şifremi unuttum</a>
         </div>
+        <x-turnstile />
         <button type="submit" class="btn btn--primary btn--l btn--block">Giriş yap</button>
     </form>
 

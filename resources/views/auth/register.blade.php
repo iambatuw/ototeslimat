@@ -67,6 +67,7 @@
                     <button type="submit" class="btn btn--primary ask__next" data-busy-text="Açılıyor">Hesabımı aç</button>
                 </div>
                 <p class="match" id="password-match" data-match="#password, #password_confirmation" aria-live="polite"></p>
+                <x-turnstile />
                 <p class="error" id="confirm-error" data-error></p>
             </fieldset>
 

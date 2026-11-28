@@ -18,14 +18,16 @@ class SecurityHeaders
 
         // Geliştirmede Vite sunucusuna izin verilir; canlıda yalnızca kendi alan adı.
         $dev = app()->environment('local') ? ' http://localhost:* ws://localhost:* http://127.0.0.1:* ws://127.0.0.1:*' : '';
+        $turnstile = \App\Support\Turnstile::enabled() ? ' https://challenges.cloudflare.com' : '';
 
         $response->headers->set('Content-Security-Policy', implode('; ', [
             "default-src 'self'",
-            "script-src 'self' 'nonce-{$nonce}'{$dev}",
+            "script-src 'self' 'nonce-{$nonce}'{$dev}{$turnstile}",
             "style-src 'self' 'nonce-{$nonce}'{$dev}",
             "img-src 'self' data: https:", // oyun kapakları başka bir siteden (https) gelebilir
             "font-src 'self' data:{$dev}",
-            "connect-src 'self'{$dev}",
+            "connect-src 'self'{$dev}{$turnstile}",
+            "frame-src 'self'{$turnstile}",
             "form-action 'self'",
             "frame-ancestors 'none'",
             "base-uri 'self'",

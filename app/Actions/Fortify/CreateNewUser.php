@@ -24,6 +24,7 @@ class CreateNewUser implements CreatesNewUsers
     public function create(array $input): User
     {
         abort_unless(\App\Models\Setting::flag('registration_open'), 404);
+        \App\Support\Turnstile::assertValid(request(), 'username');
 
         if (isset($input['username'])) {
             $input['username'] = Str::lower(trim((string) $input['username']));
