@@ -1,7 +1,7 @@
 {{-- Ek hak isteği: kim, hangi hesap, neden; onayla (+1 hak) ya da reddet. $ask (RightRequest) --}}
 <li class="ask-row">
     <div class="ask-row__who">
-        <a href="{{ route('admin.customers.show', $ask->user_id) }}"><strong>{{ $ask->user?->email }}</strong></a>
+        <a href="{{ route('admin.customers.show', $ask->user_id) }}"><strong>{{ $ask->user?->handle() }}</strong></a>
         <small>{{ $ask->account?->title ?? $ask->key?->targetTitle() }} · {{ $ask->reasonLabel() }} · {{ $ask->created_at->diffForHumans() }}</small>
     </div>
     @if ($ask->status === 'pending')

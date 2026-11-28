@@ -4,7 +4,7 @@
             <span class="avatar avatar--xl" aria-hidden="true">{{ mb_strtoupper(mb_substr($user->name, 0, 1)) }}</span>
             <div>
                 <h1>{{ $user->name }}</h1>
-                <p>{{ $user->email }}</p>
+                <p>{{ $user->handle() }}</p>
             </div>
         </div>
     </header>

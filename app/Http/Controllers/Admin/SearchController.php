@@ -23,13 +23,14 @@ class SearchController extends Controller
 
         // Anahtarlar şifreli saklandığı için yalnızca tam anahtarla ya da notuyla bulunur.
         $exact = ProductKey::findByCode($q);
-        $keys = ProductKey::with(['account', 'package', 'customer:id,email'])
+        $keys = ProductKey::with(['account', 'package', 'customer:id,name,username,email'])
             ->where('label', 'like', $like)
+            ->orWhereHas('customer', fn ($c) => $c->where('username', 'like', $like)->orWhere('email', 'like', $like)->orWhere('name', 'like', $like))
             ->when($exact, fn ($query) => $query->orWhere('id', $exact->id))
             ->latest('id')->limit(8)->get();
 
         $customers = User::where('role', User::ROLE_CUSTOMER)
-            ->where(fn ($w) => $w->where('email', 'like', $like)->orWhere('name', 'like', $like))
+            ->where(fn ($w) => $w->where('email', 'like', $like)->orWhere('username', 'like', $like)->orWhere('name', 'like', $like))
             ->withCount('keys')->limit(8)->get();
 
         $accounts = Account::where(fn ($w) => $w->where('title', 'like', $like)->orWhere('mail_username', 'like', $like))

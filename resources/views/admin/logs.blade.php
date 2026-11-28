@@ -10,7 +10,7 @@
         @include('admin.partials.people-tabs')
         <form method="GET" class="search" role="search">
             <label for="q" class="visually-hidden">Ara</label>
-            <input id="q" name="q" type="search" class="input" value="{{ $filters['q'] ?? '' }}" placeholder="Anahtar, IP ya da e-posta ara">
+            <input id="q" name="q" type="search" class="input" value="{{ $filters['q'] ?? '' }}" placeholder="Anahtar, IP, kullanıcı adı ya da e-posta">
             <label for="event" class="visually-hidden">Olay</label>
             <select id="event" name="event" class="select" data-autosubmit>
                 <option value="">Tüm olaylar</option>

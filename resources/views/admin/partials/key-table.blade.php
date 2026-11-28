@@ -31,7 +31,7 @@
                     @if ($showCustomer)
                     <td data-label="Müşteri">
                         @if ($key->customer)
-                            <a href="{{ route('admin.customers.show', $key->customer) }}" class="link-quiet">{{ $key->customer->email }}</a>
+                            <a href="{{ route('admin.customers.show', $key->customer) }}" class="link-quiet">{{ $key->customer->handle() }}</a>
                         @else
                             {{ $key->redeemed_at ? 'Hızlı onay' : '' }}
                         @endif
@@ -51,7 +51,7 @@
                             <form method="POST" action="{{ route('admin.keys.bonus', $key) }}" class="bonus">
                                 @csrf @method('PATCH')
                                 <input type="hidden" name="amount" value="1">
-                                <button type="submit" class="btn btn--secondary btn--s" title="Müşteriye hemen kullanabileceği 1 ek kod hakkı ver" aria-label="{{ $key->customer?->email ?? 'Müşteriye' }} 1 ek kod hakkı ver">+1 hak ver</button>
+                                <button type="submit" class="btn btn--secondary btn--s" title="Müşteriye hemen kullanabileceği 1 ek kod hakkı ver" aria-label="{{ $key->customer?->handle() ?? 'Müşteriye' }} 1 ek kod hakkı ver">+1 hak ver</button>
                             </form>
                         @endif
                         @if ($status !== 'revoked' && ($key->expires_at || (! $key->redeemed_at && $key->valid_days)))

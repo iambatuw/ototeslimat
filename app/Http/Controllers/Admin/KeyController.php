@@ -23,11 +23,11 @@ class KeyController extends Controller
         $hedef = str_replace(['account-', 'package-'], ['account:', 'package:'], (string) $request->input('hedef'));
 
         return view('admin.keys', [
-            'keys' => $this->filtered($request)->with(['account:id,title,platform,deleted_at', 'package:id,name,deleted_at', 'customer:id,email', 'selections:id,title'])->latest()->paginate(50)->withQueryString(),
+            'keys' => $this->filtered($request)->with(['account:id,title,platform,deleted_at', 'package:id,name,deleted_at', 'customer:id,name,username,email', 'selections:id,title'])->latest()->paginate(50)->withQueryString(),
             'accounts' => Account::orderBy('title')->get(['id', 'title', 'platform', 'is_active']),
             'packages' => Package::orderBy('name')->get(['id', 'name', 'is_active']),
             'target' => old('target', $hedef),
-            'filters' => $request->only('q', 'account', 'package', 'status'),
+            'filters' => $request->only('q', 'account', 'package', 'status', 'filtre'),
             'fresh' => session('fresh_keys', []),
         ]);
     }
@@ -121,7 +121,7 @@ class KeyController extends Controller
         ProductKey::whereKey($key->id)->increment('bonus_uses', $data['amount']);
         Activity::log('key.bonus', ['key' => $key, 'user_id' => $key->redeemed_by, 'meta' => ['amount' => $data['amount']]]);
 
-        $who = $key->customer?->email ?? 'Müşteri';
+        $who = $key->customer?->handle() ?? 'Müşteri';
 
         return back()->with('status', $who.' için '.$data['amount'].' ek kod hakkı verildi. Hemen kod alabilir.');
     }
@@ -177,7 +177,13 @@ class KeyController extends Controller
         $query = $this->filtered($request)->latest();
 
         $title = null;
-        if ($accId = $request->integer('account')) {
+        if ($filtre = (string) $request->input('filtre')) {
+            if (str_starts_with($filtre, 'account-')) {
+                $title = Account::find((int) substr($filtre, 8))?->title;
+            } elseif (str_starts_with($filtre, 'package-')) {
+                $title = Package::find((int) substr($filtre, 8))?->name;
+            }
+        } elseif ($accId = $request->integer('account')) {
             $title = Account::find($accId)?->title;
         } elseif ($pkgId = $request->integer('package')) {
             $title = Package::find($pkgId)?->name;
@@ -193,7 +199,7 @@ class KeyController extends Controller
 
         $filename = $title
             ? Str::slug($title, '_').'_anahtarlar.txt'
-            : 'anahtarlar-'.now()->format('Y-m-d-His').'.txt';
+            : ($request->input('status') === 'unused' ? 'satilmamis_anahtarlar.txt' : 'anahtarlar-'.now()->format('Y-m-d-His').'.txt');
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
@@ -217,20 +223,30 @@ class KeyController extends Controller
     {
         $query = ProductKey::query()->inStatus($request->input('status'));
 
-        if ($account = $request->integer('account')) {
+        if ($filtre = (string) $request->input('filtre')) {
+            if (str_starts_with($filtre, 'account-')) {
+                $query->where('account_id', (int) substr($filtre, 8));
+            } elseif (str_starts_with($filtre, 'package-')) {
+                $query->where('package_id', (int) substr($filtre, 8));
+            }
+        } elseif ($account = $request->integer('account')) {
             $query->where('account_id', $account);
-        }
-
-        if ($package = $request->integer('package')) {
+        } elseif ($package = $request->integer('package')) {
             $query->where('package_id', $package);
         }
 
         if ($q = trim((string) $request->input('q'))) {
-            // Anahtar şifreli saklandığından tam anahtar özetle aranır; değilse nota bakılır.
+            // Anahtar şifreli saklandığından tam anahtar özetle aranır;
+            // ayrıca not ve kullanan müşterinin kullanıcı adı, e-posta veya adı da aranır.
             $body = KeyCode::normalize($q);
-            $query->where(fn ($w) => $body
-                ? $w->where('code_hash', KeyCode::hash($body))
-                : $w->where('label', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%'));
+            $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%';
+            $query->where(function ($w) use ($body, $like) {
+                if ($body) {
+                    $w->orWhere('code_hash', KeyCode::hash($body));
+                }
+                $w->orWhere('label', 'like', $like)
+                    ->orWhereHas('customer', fn ($c) => $c->where('username', 'like', $like)->orWhere('email', 'like', $like)->orWhere('name', 'like', $like));
+            });
         }
 
         return $query;

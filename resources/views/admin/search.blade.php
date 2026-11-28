@@ -40,9 +40,9 @@
                 <ul class="rows stagger" role="list">
                     @foreach ($customers as $customer)
                         <li>
-                            <a href="{{ route('admin.customers.index', ['q' => $customer->email]) }}" class="rowlink">
+                            <a href="{{ route('admin.customers.index', ['q' => $customer->handle()]) }}" class="rowlink">
                                 <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($customer->name, 0, 1)) }}</span>
-                                <span><strong>{{ $customer->name }}</strong><small>{{ $customer->email }}, {{ $customer->keys_count }} anahtar</small></span>
+                                <span><strong>{{ $customer->name }}</strong><small>{{ $customer->handle() }}, {{ $customer->keys_count }} anahtar</small></span>
                             </a>
                         </li>
                     @endforeach
@@ -57,7 +57,7 @@
                     @foreach ($keys as $key)
                         <li>
                             <a href="{{ route('admin.keys.index', ['q' => $key->code]) }}" class="rowlink">
-                                <span><strong class="mono">{{ $key->code }}</strong><small>{{ implode(', ', array_filter([$key->targetTitle(), $key->statusLabel(), $key->customer?->email, $key->label])) }}</small></span>
+                                <span><strong class="mono">{{ $key->code }}</strong><small>{{ implode(', ', array_filter([$key->targetTitle(), $key->statusLabel(), $key->customer?->handle(), $key->label])) }}</small></span>
                             </a>
                         </li>
                     @endforeach

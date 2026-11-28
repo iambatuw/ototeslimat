@@ -60,6 +60,12 @@ class User extends Authenticatable
         return $this->role === self::ROLE_ADMIN;
     }
 
+    /** Müşteriyi ayırt eden kimlik: kullanıcı adı, yoksa e-posta, yoksa ad. */
+    public function handle(): string
+    {
+        return $this->username ?: ($this->email ?: $this->name);
+    }
+
     public function homePath(): string
     {
         return $this->isAdmin() ? route('admin.dashboard') : route('home');

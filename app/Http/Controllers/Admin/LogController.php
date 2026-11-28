@@ -11,7 +11,7 @@ class LogController extends Controller
 {
     public function index(Request $request)
     {
-        $query = ActivityLog::query()->with(['user:id,email,role', 'account:id,title,platform,deleted_at']);
+        $query = ActivityLog::query()->with(['user:id,name,username,email,role', 'account:id,title,platform,deleted_at']);
 
         if (($event = $request->input('event')) && array_key_exists($event, ActivityLog::EVENTS)) {
             $query->where('event', $event);
@@ -23,7 +23,8 @@ class LogController extends Controller
             } elseif (filter_var($q, FILTER_VALIDATE_IP)) {
                 $query->where('ip', $q);
             } else {
-                $query->whereHas('user', fn ($u) => $u->where('email', 'like', '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%'));
+                $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%';
+                $query->whereHas('user', fn ($u) => $u->where('email', 'like', $like)->orWhere('username', 'like', $like)->orWhere('name', 'like', $like));
             }
         }
 

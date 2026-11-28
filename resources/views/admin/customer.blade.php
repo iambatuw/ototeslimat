@@ -7,12 +7,12 @@
             <span @class(['avatar', 'avatar--xl', 'is-off' => ! $customer->is_active]) aria-hidden="true">{{ mb_strtoupper(mb_substr($customer->name, 0, 1)) }}</span>
             <div>
                 <h1>{{ $customer->name }}</h1>
-                <p>{{ $customer->email }} · <span @class(['state', 'state--on' => $customer->is_active, 'state--bad' => ! $customer->is_active])>{{ $customer->is_active ? 'Aktif' : 'Engelli' }}</span></p>
+                <p>{{ $customer->handle() }} · <span @class(['state', 'state--on' => $customer->is_active, 'state--bad' => ! $customer->is_active])>{{ $customer->is_active ? 'Aktif' : 'Engelli' }}</span></p>
             </div>
         </div>
         <div class="page-head__actions">
-            <a href="{{ route('admin.logs', ['q' => $customer->email]) }}" class="btn btn--secondary">Tüm kayıtları</a>
-            <form method="POST" action="{{ route('admin.customers.toggle', $customer) }}" @if ($customer->is_active) data-confirm="{{ $customer->email }} engellensin mi? Giriş yapamaz ve kod alamaz." @endif>
+            <a href="{{ route('admin.logs', ['q' => $customer->handle()]) }}" class="btn btn--secondary">Tüm kayıtları</a>
+            <form method="POST" action="{{ route('admin.customers.toggle', $customer) }}" @if ($customer->is_active) data-confirm="{{ $customer->handle() }} engellensin mi? Giriş yapamaz ve kod alamaz." @endif>
                 @csrf @method('PATCH')
                 <button type="submit" class="btn {{ $customer->is_active ? 'btn--danger' : 'btn--secondary' }}">{{ $customer->is_active ? 'Engelle' : 'Engeli kaldır' }}</button>
             </form>
@@ -54,7 +54,7 @@
     <section class="panel panel--scroll" aria-labelledby="logs-title">
         <div class="panel__head">
             <h2 id="logs-title">Son hareketler</h2>
-            <a href="{{ route('admin.logs', ['q' => $customer->email]) }}" class="btn btn--secondary btn--s">Tümünü gör</a>
+            <a href="{{ route('admin.logs', ['q' => $customer->handle()]) }}" class="btn btn--secondary btn--s">Tümünü gör</a>
         </div>
         @if ($logs->isEmpty())
             <div class="blank blank--s"><p>Henüz hareket yok.</p></div>

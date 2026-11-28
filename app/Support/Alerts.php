@@ -52,7 +52,7 @@ class Alerts
 
         if ($left <= StoreInsights::lowStockThreshold()) {
             $name = $key->isPackage() ? $target->name : $target->title;
-            Notifier::send('stock', "{$name}: satılmamış {$left} anahtar kaldı.\n".route('admin.keys.index', ['hedef' => ($key->isPackage() ? 'package:' : 'account:').$target->id]), 'stock-'.$key->account_id.'-'.$key->package_id, 720);
+            Notifier::send('stock', "{$name}: satılmamış {$left} anahtar kaldı.\n".route('admin.keys.index', ['hedef' => ($key->isPackage() ? 'package-' : 'account-').$target->id]), 'stock-'.$key->account_id.'-'.$key->package_id, 720);
         }
     }
 
@@ -66,7 +66,7 @@ class Alerts
         }
 
         Activity::log('key.shared', ['key' => $key, 'user_id' => $key->redeemed_by, 'meta' => ['ips' => $ips->count()]]);
-        $who = $key->customer?->email ?? 'Hızlı onay';
+        $who = $key->customer?->handle() ?? 'Hızlı onay';
         Notifier::send('shared', "{$key->targetTitle()} anahtarı son 24 saatte {$ips->count()} farklı IP'den kullanıldı ({$who}). Paylaşılıyor olabilir.\n".($key->redeemed_by ? route('admin.customers.show', $key->redeemed_by) : route('admin.keys.index')), 'key-'.$key->id, 720);
     }
 

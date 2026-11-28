@@ -1,7 +1,9 @@
 @php
     $hasTargets = $accounts->isNotEmpty() || $packages->isNotEmpty();
     $activeStatus = $filters['status'] ?? '';
-    $statusUrl = fn ($value) => route('admin.keys.index', array_filter(['q' => $filters['q'] ?? null, 'status' => $value]));
+    $activeFiltre = $filters['filtre'] ?? (($filters['account'] ?? null) ? 'account-'.$filters['account'] : (($filters['package'] ?? null) ? 'package-'.$filters['package'] : ''));
+    $hasCustomFilter = $activeStatus !== '' || $activeFiltre !== '' || filled($filters['q'] ?? null);
+    $statusUrl = fn ($value) => route('admin.keys.index', array_filter(['q' => $filters['q'] ?? null, 'filtre' => $activeFiltre ?: null, 'status' => $value]));
 @endphp
 <x-layouts.app title="Anahtarlar">
     <header class="head">
@@ -132,7 +134,11 @@
             <div class="panel__head">
                 <h2 id="list-title">Tüm anahtarlar</h2>
                 <div class="row">
-                    <a href="{{ route('admin.keys.export', request()->query()) }}" class="btn btn--secondary btn--s">TXT indir</a>
+                    @if ($hasCustomFilter)
+                        <a href="{{ route('admin.keys.export', request()->query()) }}" class="btn btn--secondary btn--s">Listeyi indir (.txt)</a>
+                    @else
+                        <a href="{{ route('admin.keys.export', ['status' => 'unused']) }}" class="btn btn--secondary btn--s">Satılmamışları indir (.txt)</a>
+                    @endif
                     <form method="POST" action="{{ route('admin.keys.purge') }}" data-confirm="İptal edilmiş, süresi dolmuş ve hakkı bitmiş anahtarlar silinsin mi? Kayıtlar kalır.">
                         @csrf @method('DELETE')
                         <button type="submit" class="btn btn--ghost btn--s">Eskileri temizle</button>
@@ -148,8 +154,26 @@
                 </nav>
                 <form method="GET" class="search" role="search">
                     @if ($activeStatus)<input type="hidden" name="status" value="{{ $activeStatus }}">@endif
+                    <label for="filtre" class="visually-hidden">Hesap veya paket</label>
+                    <select id="filtre" name="filtre" class="select" data-autosubmit>
+                        <option value="">Tüm hesaplar</option>
+                        @if ($accounts->isNotEmpty())
+                            <optgroup label="Hesaplar">
+                                @foreach ($accounts as $acc)
+                                    <option value="account-{{ $acc->id }}" @selected($activeFiltre === 'account-'.$acc->id)>{{ $acc->title }}</option>
+                                @endforeach
+                            </optgroup>
+                        @endif
+                        @if ($packages->isNotEmpty())
+                            <optgroup label="Paketler">
+                                @foreach ($packages as $pkg)
+                                    <option value="package-{{ $pkg->id }}" @selected($activeFiltre === 'package-'.$pkg->id)>{{ $pkg->name }}</option>
+                                @endforeach
+                            </optgroup>
+                        @endif
+                    </select>
                     <label for="q" class="visually-hidden">Ara</label>
-                    <input id="q" name="q" type="search" class="input" value="{{ $filters['q'] ?? '' }}" placeholder="Tam anahtar ya da not ara">
+                    <input id="q" name="q" type="search" class="input" value="{{ $filters['q'] ?? '' }}" placeholder="Anahtar, kullanıcı adı, e-posta ya da not">
                     <button type="submit" class="btn btn--secondary btn--s">Ara</button>
                 </form>
             </div>

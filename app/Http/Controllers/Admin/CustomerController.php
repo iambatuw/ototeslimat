@@ -19,7 +19,7 @@ class CustomerController extends Controller
 
         if ($q = trim((string) $request->input('q'))) {
             $like = '%'.str_replace(['%', '_'], ['\%', '\_'], $q).'%';
-            $query->where(fn ($w) => $w->where('email', 'like', $like)->orWhere('name', 'like', $like));
+            $query->where(fn ($w) => $w->where('email', 'like', $like)->orWhere('username', 'like', $like)->orWhere('name', 'like', $like));
         }
 
         return view('admin.customers', [
@@ -77,8 +77,8 @@ class CustomerController extends Controller
         abort_if($user->isAdmin(), 404);
 
         $user->forceFill(['is_active' => ! $user->is_active])->save();
-        Activity::log('customer.toggled', ['meta' => ['email' => $user->email, 'active' => $user->is_active]]);
+        Activity::log('customer.toggled', ['meta' => ['email' => $user->handle(), 'active' => $user->is_active]]);
 
-        return back()->with('status', $user->email.($user->is_active ? ' yeniden açıldı.' : ' engellendi. Giriş yapamaz ve kod alamaz.'));
+        return back()->with('status', $user->handle().($user->is_active ? ' yeniden açıldı.' : ' engellendi. Giriş yapamaz ve kod alamaz.'));
     }
 }

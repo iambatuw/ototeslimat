@@ -10,7 +10,7 @@
         @include('admin.partials.people-tabs')
         <form method="GET" class="search" role="search">
             <label for="q" class="visually-hidden">Ara</label>
-            <input id="q" name="q" type="search" class="input" value="{{ $filters['q'] ?? '' }}" placeholder="Ad ya da e-posta ara">
+            <input id="q" name="q" type="search" class="input" value="{{ $filters['q'] ?? '' }}" placeholder="Ad, kullanıcı adı ya da e-posta">
             <button type="submit" class="btn btn--secondary btn--s">Ara</button>
         </form>
     </div>
@@ -29,7 +29,7 @@
                         <span class="avatar avatar--l" aria-hidden="true">{{ mb_strtoupper(mb_substr($customer->name, 0, 1)) }}</span>
                         <div class="person__who">
                             <p class="person__name"><a href="{{ route('admin.customers.show', $customer) }}" class="person__link">{{ $customer->name }}</a></p>
-                            <p class="person__mail">{{ $customer->email }}</p>
+                            <p class="person__mail">{{ $customer->handle() }}</p>
                         </div>
                         <dl class="person__facts">
                             <div><dt>Anahtar</dt><dd>{{ $customer->keys_count }}</dd></div>
@@ -39,7 +39,7 @@
                         <span @class(['state', 'state--on' => $customer->is_active, 'state--bad' => ! $customer->is_active])>{{ $customer->is_active ? 'Aktif' : 'Engelli' }}</span>
                         <div class="person__actions">
                             <a href="{{ route('admin.customers.show', $customer) }}" class="btn btn--secondary btn--s">Ayrıntı</a>
-                            <form method="POST" action="{{ route('admin.customers.toggle', $customer) }}" @if ($customer->is_active) data-confirm="{{ $customer->email }} engellensin mi?" @endif>
+                            <form method="POST" action="{{ route('admin.customers.toggle', $customer) }}" @if ($customer->is_active) data-confirm="{{ $customer->handle() }} engellensin mi?" @endif>
                                 @csrf @method('PATCH')
                                 <button type="submit" class="btn {{ $customer->is_active ? 'btn--danger' : 'btn--secondary' }} btn--s">{{ $customer->is_active ? 'Engelle' : 'Engeli kaldır' }}</button>
                             </form>

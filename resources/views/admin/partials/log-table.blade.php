@@ -38,9 +38,9 @@
                     <div class="feed__side">
                         <time class="feed__time" datetime="{{ $log->created_at->toIso8601String() }}" title="{{ $log->created_at->format('d.m.Y H:i:s') }}">{{ $log->created_at->format('H:i') }}</time>
                         @if ($log->user && ! $log->user->isAdmin())
-                            <a href="{{ route('admin.customers.show', $log->user_id) }}" class="feed__who">{{ $log->user->email }}</a>
+                            <a href="{{ route('admin.customers.show', $log->user_id) }}" class="feed__who">{{ $log->user->handle() }}</a>
                         @elseif ($log->user)
-                            <span class="feed__who">{{ $log->user->email }}</span>
+                            <span class="feed__who">{{ $log->user->handle() }}</span>
                         @endif
                         @if ($log->ip)<span class="feed__ip" title="IP adresi">{{ $log->ip }}</span>@endif
                     </div>

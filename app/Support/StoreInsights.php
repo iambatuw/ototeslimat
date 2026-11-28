@@ -85,7 +85,7 @@ class StoreInsights
             ->filter(fn ($item) => $item->keys_count > 0 && $item->unused_count <= $threshold)
             ->map(fn ($item) => (object) [
                 'title' => $type === 'account' ? $item->title : $item->name,
-                'target' => $type.':'.$item->id,
+                'target' => $type.'-'.$item->id,
                 'platform' => $type === 'account' ? $item->platform : null,
                 'left' => (int) $item->unused_count,
             ]);
@@ -108,7 +108,7 @@ class StoreInsights
 
         return ActivityLog::query()
             ->join('accounts', 'accounts.id', '=', 'activity_logs.account_id')
-            ->selectRaw('accounts.platform as platform, '.self::ISSUED.' as issued, '.self::FAILED.' as failed')
+            ->selectRaw('accounts.platform as platform, '.self::ISSUED.' as issued, '.self::broken().' as failed')
             ->whereIn('activity_logs.event', ['code.issued', 'code.failed'])
             ->where('activity_logs.created_at', '>=', now()->subDays($days))
             ->groupBy('accounts.platform')

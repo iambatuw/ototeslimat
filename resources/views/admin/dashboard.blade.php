@@ -126,7 +126,7 @@
                         @foreach ($shared as $row)
                             <li>
                                 <a href="{{ $row->key->redeemed_by ? route('admin.customers.show', $row->key->redeemed_by) : route('admin.keys.index', ['q' => $row->key->code]) }}" class="rowlink">
-                                    <span><strong>{{ $row->key->customer?->email ?? 'Hızlı onay' }}</strong><small>{{ $row->key->targetTitle() }}</small></span>
+                                    <span><strong>{{ $row->key->customer?->handle() ?? 'Hızlı onay' }}</strong><small>{{ $row->key->targetTitle() }}</small></span>
                                     <span class="state state--bad">{{ $row->ips }} farklı IP</span>
                                 </a>
                             </li>
@@ -216,7 +216,7 @@
                         <li>
                             <a href="{{ route('admin.customers.show', $row->user) }}" class="rowlink">
                                 <span class="avatar" aria-hidden="true">{{ mb_strtoupper(mb_substr($row->user->name, 0, 1)) }}</span>
-                                <span><strong>{{ $row->user->name }}</strong><small>{{ $row->user->email }}</small></span>
+                                <span><strong>{{ $row->user->name }}</strong><small>{{ $row->user->handle() !== $row->user->name ? $row->user->handle() : '@'.$row->user->handle() }}</small></span>
                                 <span class="count">{{ $fmt($row->codes) }}</span>
                             </a>
                         </li>
