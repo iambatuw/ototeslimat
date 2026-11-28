@@ -162,8 +162,8 @@ return [
     ],
 
     'platform_groups' => [
-        'stream' => 'Dizi, müzik, yapay zekâ',
         'game' => 'Oyun',
+        'stream' => 'Dizi, müzik, yapay zekâ',
         'tool' => 'Uygulama ve diğer',
     ],
 

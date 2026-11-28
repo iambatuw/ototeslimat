@@ -44,7 +44,7 @@ class AccountController extends Controller
 
     public function create()
     {
-        return view('admin.accounts.form', ['account' => new Account(['platform' => 'netflix'])]);
+        return view('admin.accounts.form', ['account' => new Account(['platform' => 'steam'])]);
     }
 
     public function store(Request $request)

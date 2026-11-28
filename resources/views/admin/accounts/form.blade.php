@@ -94,7 +94,7 @@
                         </div>
                         <div class="field">
                             <label for="title">Hesap adı</label>
-                            <input id="title" name="title" type="text" class="input" value="{{ old('title', $account->title) }}" maxlength="120" required placeholder="Örn. Netflix Premium 1" data-preview-title @error('title') aria-invalid="true" @enderror>
+                            <input id="title" name="title" type="text" class="input" value="{{ old('title', $account->title) }}" maxlength="120" required placeholder="Örn. Euro Truck Simulator 2" data-preview-title @error('title') aria-invalid="true" @enderror>
                             <p class="error">@error('title'){{ $message }}@enderror</p>
                         </div>
                     </div>
