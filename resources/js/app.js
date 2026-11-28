@@ -28,6 +28,19 @@ async function copyText(text, button) {
 }
 
 document.addEventListener('click', (event) => {
+    const dl = event.target.closest('[data-download-txt]');
+    if (dl) {
+        const source = document.querySelector(dl.dataset.downloadTxt);
+        if (!source) return;
+        const blob = new Blob([source.textContent.trim()], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `anahtarlar-${new Date().toISOString().slice(0, 10)}.txt`;
+        a.click();
+        URL.revokeObjectURL(url);
+        return;
+    }
     const button = event.target.closest('[data-copy]');
     if (!button) return;
     const value = button.dataset.copy;

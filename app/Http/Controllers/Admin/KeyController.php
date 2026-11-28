@@ -170,25 +170,24 @@ class KeyController extends Controller
 
     public function export(Request $request): StreamedResponse
     {
-        $query = $this->filtered($request)->with(['account:id,title,platform,deleted_at', 'package:id,name,deleted_at'])->latest();
+        $query = $this->filtered($request)->latest();
 
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
-            fwrite($out, "\xEF\xBB\xBF"); // Excel Türkçe karakterleri doğru okusun
-            fputcsv($out, ['Anahtar', 'Hesap', 'Platform', 'Not', 'Kural', 'Durum', 'Eklenme', 'Bitiş', 'Kod alma'], ';');
+            $first = true;
 
-            $query->chunk(500, function ($keys) use ($out) {
+            $query->chunk(500, function ($keys) use ($out, &$first) {
                 foreach ($keys as $key) {
-                    fputcsv($out, [
-                        $key->code, $key->targetTitle(), $key->account?->platformLabel() ?? "Paket", $key->label,
-                        $key->rulesSummary(), $key->statusLabel(),
-                        $key->redeemed_at?->format('d.m.Y H:i'), $key->expires_at?->format('d.m.Y H:i'), $key->uses_count,
-                    ], ';');
+                    if (! $first) {
+                        fwrite($out, "\n");
+                    }
+                    $first = false;
+                    fwrite($out, 'Ürün Anahtarınız: '.$key->code);
                 }
             });
 
             fclose($out);
-        }, 'anahtarlar-'.now()->format('Y-m-d-His').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+        }, 'anahtarlar-'.now()->format('Y-m-d-His').'.txt', ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
     private function filtered(Request $request): Builder

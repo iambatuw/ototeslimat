@@ -112,9 +112,13 @@
                         <h2 id="fresh-title">{{ count($fresh) }} yeni anahtar hazır</h2>
                         <p>Bu liste sayfadan ayrılınca kapanır; anahtarlar aşağıdaki tabloda kalır.</p>
                     </div>
-                    <button type="button" class="btn btn--primary btn--s" data-copy="#fresh-list">Hepsini kopyala</button>
+                    <div class="row">
+                        <button type="button" class="btn btn--secondary btn--s" data-download-txt="#fresh-txt">TXT indir</button>
+                        <button type="button" class="btn btn--primary btn--s" data-copy="#fresh-list">Hepsini kopyala</button>
+                    </div>
                 </div>
                 <pre id="fresh-list" class="visually-hidden">{{ implode("\n", $fresh) }}</pre>
+                <pre id="fresh-txt" class="visually-hidden">{{ collect($fresh)->map(fn ($c) => 'Ürün Anahtarınız: '.$c)->implode("\n") }}</pre>
                 <ul class="fresh__list stagger" role="list">
                     @foreach ($fresh as $code)
                         <li><button type="button" class="keychip" data-copy="{{ $code }}" data-label="{{ $code }}">{{ $code }}</button></li>
@@ -127,7 +131,7 @@
             <div class="panel__head">
                 <h2 id="list-title">Tüm anahtarlar</h2>
                 <div class="row">
-                    <a href="{{ route('admin.keys.export', request()->query()) }}" class="btn btn--secondary btn--s">CSV indir</a>
+                    <a href="{{ route('admin.keys.export', request()->query()) }}" class="btn btn--secondary btn--s">TXT indir</a>
                     <form method="POST" action="{{ route('admin.keys.purge') }}" data-confirm="İptal edilmiş, süresi dolmuş ve hakkı bitmiş anahtarlar silinsin mi? Kayıtlar kalır.">
                         @csrf @method('DELETE')
                         <button type="submit" class="btn btn--ghost btn--s">Eskileri temizle</button>
