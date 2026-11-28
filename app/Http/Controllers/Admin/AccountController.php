@@ -380,7 +380,7 @@ class AccountController extends Controller
             'name' => $hit['name'] ?: $clean,
             'platform' => $platform,
             'cover' => $cover,
-            'note' => $hit['note'] ?? null,
+            'note' => filled($hit['about'] ?? null) ? SteamCatalog::toTurkish($hit['about']) : null,
             'is_visible' => true,
         ]);
 

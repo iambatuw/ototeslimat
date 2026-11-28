@@ -31,7 +31,7 @@ class SteamCatalog
             return [];
         }
 
-        $key = 'steam-search:v4:'.$limit.':'.md5(mb_strtolower($term));
+        $key = 'steam-search:v5:'.$limit.':'.md5(mb_strtolower($term));
         $cached = Cache::get($key);
 
         if ($cached !== null) {
@@ -103,7 +103,7 @@ class SteamCatalog
             'max_results' => $limit,
             'context' => ['language' => 'turkish', 'country_code' => 'TR'],
             'data_request' => ['include_assets' => true, 'include_basic_info' => true],
-            'filters' => ['type_filters' => ['include_games' => true]],
+            'filters' => ['type_filters' => ['include_games' => true, 'include_software' => true]],
         ], JSON_UNESCAPED_UNICODE)];
     }
 
@@ -113,7 +113,7 @@ class SteamCatalog
             return [];
         }
 
-        return Collection::make($response->json('response.store_items') ?? [])
+        $items = Collection::make($response->json('response.store_items') ?? [])
             ->filter(fn ($item) => ($item['success'] ?? 1) === 1 && filled($item['name'] ?? null))
             ->reject(fn ($item) => preg_match(self::EXTRA, (string) $item['name']))
             ->map(function ($item) {
@@ -131,6 +131,97 @@ class SteamCatalog
             })
             ->filter(fn ($item) => $item['cover'] || $item['wide'])
             ->values()->all();
+
+        return self::translateItems($items);
+    }
+
+    /** Açıklama Türkçe değilse ücretsiz çeviri servisiyle Türkçeye çevirir ve önbelleğe alır. */
+    public static function toTurkish(string $text): string
+    {
+        $text = trim($text);
+        if ($text === '' || self::looksTurkish($text)) {
+            return $text;
+        }
+
+        $cacheKey = 'tr-about:'.md5($text);
+        if ($cached = Cache::get($cacheKey)) {
+            return $cached;
+        }
+
+        try {
+            $res = Http::timeout(4)->acceptJson()->get('https://api.mymemory.translated.net/get', [
+                'q' => $text,
+                'langpair' => 'en|tr',
+            ]);
+            $translated = $res->successful() ? trim((string) $res->json('responseData.translatedText')) : '';
+            if ($translated !== '' && ! str_contains($translated, 'MYMEMORY WARNING')) {
+                $translated = Str::limit($translated, 297, '...', preserveWords: true);
+                Cache::put($cacheKey, $translated, now()->addDays(30));
+
+                return $translated;
+            }
+        } catch (Throwable) {
+            // Çeviri servisine ulaşılamazsa özgün metin kalır
+        }
+
+        return $text;
+    }
+
+    private static function translateItems(array $items): array
+    {
+        $need = [];
+        foreach ($items as $i => $item) {
+            $about = $item['about'] ?? '';
+            if ($about === '' || self::looksTurkish($about)) {
+                continue;
+            }
+            $cacheKey = 'tr-about:'.md5($about);
+            if ($cached = Cache::get($cacheKey)) {
+                $items[$i]['about'] = $cached;
+            } elseif (count($need) < 6) {
+                $need[$i] = $about;
+            }
+        }
+
+        if ($need === []) {
+            return $items;
+        }
+
+        try {
+            $responses = Http::pool(fn (Pool $pool) => array_map(
+                fn ($text, $idx) => $pool->as((string) $idx)->timeout(4)->acceptJson()->get('https://api.mymemory.translated.net/get', [
+                    'q' => $text,
+                    'langpair' => 'en|tr',
+                ]),
+                $need,
+                array_keys($need),
+            ));
+
+            foreach ($need as $idx => $original) {
+                $res = $responses[(string) $idx] ?? null;
+                if ($res instanceof Response && $res->successful()) {
+                    $translated = trim((string) $res->json('responseData.translatedText'));
+                    if ($translated !== '' && ! str_contains($translated, 'MYMEMORY WARNING')) {
+                        $translated = Str::limit($translated, 297, '...', preserveWords: true);
+                        Cache::put('tr-about:'.md5($original), $translated, now()->addDays(30));
+                        $items[$idx]['about'] = $translated;
+                    }
+                }
+            }
+        } catch (Throwable) {
+            // Çeviri hatasında öneriler yine de döner
+        }
+
+        return $items;
+    }
+
+    private static function looksTurkish(string $text): bool
+    {
+        if (preg_match('/[çğıİöşüÇĞÖŞÜ]/u', $text)) {
+            return true;
+        }
+
+        return (bool) preg_match('/\b(?:ve|ile|bir|bu|için|olan|olarak|kendi|oyun|oyna|dünya|keşfet)\b/iu', $text);
     }
 
     /** Kısa açıklama: etiketsiz, tek satır, en fazla 300 karakter (kelime ortasında kesmez). */
