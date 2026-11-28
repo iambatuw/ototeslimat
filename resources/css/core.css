@@ -490,6 +490,6 @@ html[data-still] .ambient i { animation-play-state: paused; }
 .hp-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 
 /* Google reCAPTCHA dark theme border clip + Turkish layout */
-.captcha-box { width: 300px; height: 74px; overflow: hidden; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.14); background: #222; }
-.captcha-box .g-recaptcha { margin: -2px 0 0 -2px; }
+.captcha-box { width: 298px; height: 72px; overflow: hidden; border-radius: 8px; border: 1px solid rgba(255, 255, 255, 0.14); background: #222; }
+.captcha-box .g-recaptcha { margin: -3px 0 0 -3px; }
 
