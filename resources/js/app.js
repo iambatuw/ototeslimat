@@ -1192,3 +1192,38 @@ if (accountPreview && accountForm) {
     });
     sync();
 }
+
+/* ---------- Cihaz parmak izi (_dfp) ---------- */
+(() => {
+    const inputs = document.querySelectorAll('[data-dfp]');
+    if (!inputs.length) return;
+    const parts = [
+        navigator.userAgent || '',
+        navigator.language || '',
+        navigator.platform || '',
+        `${screen.width}x${screen.height}x${screen.colorDepth}`,
+        Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+        String(navigator.hardwareConcurrency || ''),
+        String(navigator.deviceMemory || ''),
+    ];
+    try {
+        const c = document.createElement('canvas');
+        const ctx = c.getContext('2d');
+        if (ctx) {
+            ctx.textBaseline = 'top';
+            ctx.font = '14px sans-serif';
+            ctx.fillText('fp-check', 2, 2);
+            parts.push(c.toDataURL().slice(-32));
+        }
+    } catch {}
+    const raw = parts.join('|');
+    let h1 = 0x811c9dc5;
+    let h2 = 0x811c9dc5;
+    for (let i = 0; i < raw.length; i++) {
+        const ch = raw.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 0x01000193) >>> 0;
+        h2 = Math.imul(h2 ^ (ch + i), 0x01000193) >>> 0;
+    }
+    const fp = `${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`;
+    inputs.forEach((el) => (el.value = fp));
+})();

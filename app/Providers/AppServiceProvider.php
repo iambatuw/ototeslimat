@@ -72,12 +72,21 @@ class AppServiceProvider extends ServiceProvider
     private function authLogging(): void
     {
         Event::listen(Login::class, function (Login $event) {
+            $req = request();
             $event->user->forceFill([
                 'last_login_at' => now(),
-                'last_login_ip' => request()->ip(),
+                'last_login_ip' => $req->ip(),
             ])->saveQuietly();
 
-            Activity::log('auth.login', ['user_id' => $event->user->id]);
+            if ($req->hasSession()) {
+                $req->session()->put('device_ua', hash('sha256', (string) $req->userAgent()));
+                $req->session()->put('device_fp', \App\Support\FormGuard::sessionFingerprint($req));
+            }
+
+            Activity::log('auth.login', [
+                'user_id' => $event->user->id,
+                'meta' => array_filter(['fp' => \App\Support\FormGuard::shortClientFingerprint($req)]),
+            ]);
         });
 
         Event::listen(Failed::class, function (Failed $event) {

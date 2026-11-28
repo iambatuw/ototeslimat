@@ -486,3 +486,6 @@ html[data-still] .ambient i { animation-play-state: paused; }
 .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out); }
 .reveal.is-in { opacity: 1; transform: none; }
 
+/* Honeypot trap: invisible to humans and screen readers, left in DOM for bots. */
+.hp-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+

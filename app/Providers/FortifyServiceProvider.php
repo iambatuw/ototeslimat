@@ -52,6 +52,7 @@ class FortifyServiceProvider extends ServiceProvider
 
         // Pasife alınmış kullanıcı doğru şifreyle de giremez. E-posta ya da kullanıcı adı ile giriş yapılabilir.
         Fortify::authenticateUsing(function (Request $request) {
+            \App\Support\FormGuard::verifySubmission($request, 'email');
             \App\Support\Turnstile::assertValid($request, 'email');
 
             $login = Str::lower(trim((string) $request->input('email')));
@@ -77,7 +78,10 @@ class FortifyServiceProvider extends ServiceProvider
         RateLimiter::for('login', function (Request $request) {
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
-            return Limit::perMinute(5)->by($throttleKey);
+            return [
+                Limit::perMinute(5)->by($throttleKey),
+                Limit::perMinute(15)->by('login-ip:'.$request->ip()),
+            ];
         });
 
         RateLimiter::for('two-factor', function (Request $request) {
