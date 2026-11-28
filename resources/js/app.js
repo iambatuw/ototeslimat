@@ -381,25 +381,20 @@ class CodePanel {
         clearInterval(this.timer);
         const cells = el('div', 'cells');
         waitCells(cells, length);
-        let left = Math.max(0, Math.round(((this.pollMax - attempt + 1) * this.pollEvery) / 1000));
         const stop = el('button', 'btn btn--ghost btn--s', 'Beklemeyi bırak');
         stop.type = 'button';
         stop.addEventListener('click', () => {
             clearInterval(this.timer);
             this.run++;
             this.busy(button, false);
-            this.fail('Bekleme durduruldu. Kodu platformda istedikten sonra yeniden dene.');
+            this.fail('Bekleme durduruldu. Kodu platformda istedikten sonra yeniden deneyebilirsiniz.');
             button.dataset.idleNow = button.dataset.retry ?? 'Tekrar dene';
             button.textContent = button.dataset.idleNow;
         });
-        const note = el('p', 'code__note', `E-postadan kod getiriliyor, lütfen sayfayı kapatma. Kod geldiğinde burada otomatik görünecektir. (${left} sn)`);
+        const note = el('p', 'code__note', 'Lütfen bekleyiniz. Doğrulama kodunuz geldiğinde burada otomatik olarak görünecektir.');
         note.setAttribute('aria-live', 'polite');
-        this.panel.replaceChildren(el('p', 'code__label', 'E-postadan kod bekleniyor'), cells, stop, note);
+        this.panel.replaceChildren(el('p', 'code__label', 'Kod alma isteğiniz alındı'), cells, stop, note);
         this.panel.hidden = false;
-        this.timer = setInterval(() => {
-            if (left > 0) left--;
-            note.textContent = `E-postadan kod getiriliyor, lütfen sayfayı kapatma. Kod geldiğinde burada otomatik görünecektir. (${left} sn)`;
-        }, 1000);
     }
 
     busy(button, on) {
@@ -412,15 +407,10 @@ class CodePanel {
         clearInterval(this.timer);
         const cells = el('div', 'cells');
         waitCells(cells, count);
-        let sec = 30;
-        const note = el('p', 'code__note', `E-postadan giriş kodu getiriliyor, lütfen bu sayfayı kapatma ve bekle... (${sec} sn)`);
+        const note = el('p', 'code__note', 'Lütfen bekleyiniz. Doğrulama kodunuz geldiğinde burada otomatik olarak görünecektir.');
         note.setAttribute('aria-live', 'polite');
-        this.panel.replaceChildren(el('p', 'code__label', 'E-postadan kod getiriliyor'), cells, note);
+        this.panel.replaceChildren(el('p', 'code__label', 'Kod alma isteğiniz alındı'), cells, note);
         this.panel.hidden = false;
-        this.timer = setInterval(() => {
-            if (sec > 0) sec--;
-            note.textContent = `E-postadan giriş kodu getiriliyor, lütfen bu sayfayı kapatma ve bekle... (${sec} sn)`;
-        }, 1000);
     }
 
     show(data) {

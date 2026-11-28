@@ -194,6 +194,15 @@ return [
         '/doğrulayıcı(?:yı)?\s+kaldır|güvenlik\s+bilgi/iu',
         // PlayStation: oturum açma kimliği (e-posta) ya da çevrimiçi kimlik değişikliği
         '/\b(?:change|update)\w*\s+(?:your\s+)?(?:sign-in\s+id|online\s+id)\b|\b(?:sign-in\s+id|online\s+id)\s+(?:change|update)/iu',
+        // Steam giriş bilgileri / kimlik bilgisi değişikliği ve kurtarma bağlantısı (İngilizce, Türkçe, Fransızca, Rusça, Almanca, İspanyolca)
+        '/\b(?:change|update)\s+(?:your\s+)?(?:[\w]+\s+){0,3}credentials\b/iu',
+        '/\bcode\s+(?:you\s+)?need\s+to\s+(?:change|update|reset|remove)\b/iu',
+        '/\bAccountRecoveryCode\b/i',
+        '/giriş\s+bilgilerin(?:i|izi)?\s+değiştir|hesabınızın\s+giriş\s+bilgileri/iu',
+        '/modifier\s+(?:vos|tes)\s+identifiants/iu',
+        '/изменить\s+(?:свои\s+)?данные\s+(?:для\s+)?входа|смен[аы]\s+(?:почт|электронной\s+почты)/iu',
+        '/Anmeldedaten\s+(?:zu\s+)?ändern/iu',
+        '/cambiar\s+(?:tus|sus)\s+credenciales/iu',
         '/e-?posta(?:\s+adresi)?(?:ni|nızı|nizi)?\s+değiş|e-?posta\s+değişikli/iu',
         '/şifre(?:ni|nizi)?\s+sıfırla|parola(?:nızı|ni)?\s+sıfırla|şifre\s+değişikli|hesap\s+kurtarma/iu',
     ],

@@ -42,6 +42,8 @@ class CodeExtractionTest extends TestCase
                 'Dear gamer123, Here is the Steam Guard code you need to login to account gamer123: Login Code F7K2Q If you are not attempting to login then please change your Steam password, and consider changing your email password as well. Valve Corporation PO Box 1688 Bellevue, WA 98009', 'F7K2Q'],
             'steam türkçe' => ['steam', 'Steam hesabınız: Yeni bir cihazdan erişim',
                 'Merhaba gamer123, gamer123 hesabına giriş yapmak için Steam Guard kodu: Giriş Kodu 9HDRT Steam Destek', '9HDRT'],
+            'steam fransızca' => ['steam', 'Votre compte Steam : accès depuis un nouveau navigateur Web ou appareil mobile',
+                'floriandela1, Il semblerait que vous essayiez de vous connecter depuis un nouvel appareil. Voici le code Steam Guard dont vous avez besoin pour vous connecter à votre compte : Origine de la requête : Turquie 6MXWX Ce n\'était pas vous ? nous vous recommandons de réinitialiser votre mot de passe Steam', '6MXWX'],
             'ea security code' => ['ea', 'Your EA Security Code is: 551204',
                 'Here is your security code. Your EA Security Code: 551204 If this email was unexpected, please contact us. The EA Team', '551204'],
             'epic security code' => ['epic', 'Your Epic Games security code',
@@ -92,6 +94,8 @@ class CodeExtractionTest extends TestCase
             'playstation sign-in id değişikliği' => ['playstation', 'Verification code',
                 'You requested to change your sign-in ID. Verification code: 664201'],
             'chatgpt e-posta değiştirme' => ['chatgpt', 'Verify your new email', 'To change your email address enter this verification code: 482913'],
+            'steam giriş bilgileri değiştirme' => ['steam', 'Steam Support',
+                'Hello floriandela1, Here is the code you need to change your Steam login credentials: WDWPR If you are not trying to change your Steam login credentials from a computer located in Tekirdag, Türkiye, please ignore this email. https://store.steampowered.com/email/AccountRecoveryCode?sparams=abc'],
         ];
     }
 

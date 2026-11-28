@@ -39,7 +39,7 @@ class CodeExtractor
             return null;
         }
 
-        if ($this->isBlocked($subject)) {
+        if ($this->isBlocked($subject) || $this->hasBlockedLink($text)) {
             $any = $this->firstCandidate($pattern, $subject.' '.$text, 0, self::FALLBACK_SPAN);
 
             return $any !== null ? ['code' => $any, 'blocked' => true] : null;
@@ -82,10 +82,16 @@ class CodeExtractor
             return ['code' => $best['code'], 'blocked' => $this->isBlocked($this->around($text, $best['at']))];
         }
 
-        // 3) Son çare: mailin üst kısmındaki ilk aday.
-        $code = $this->firstCandidate($pattern, $subject.' '.$text, 0, self::FALLBACK_SPAN);
+        // 3) Son çare: mailin üst kısmındaki ilk aday (yine güvenlik denetimiyle).
+        $full = $subject.' '.$text;
+        $hit = $this->firstCandidateAt($pattern, $full, 0, self::FALLBACK_SPAN);
 
-        return $code !== null ? ['code' => $code, 'blocked' => false] : null;
+        return $hit !== null ? ['code' => $hit['code'], 'blocked' => $this->isBlocked($this->around($full, $hit['at']))] : null;
+    }
+
+    public function hasBlockedLink(string $text): bool
+    {
+        return (bool) preg_match('/store\.steampowered\.com\/email\/AccountRecoveryCode/i', $text);
     }
 
     public function isBlocked(string $text): bool
@@ -99,10 +105,10 @@ class CodeExtractor
         return false;
     }
 
-    /** Kodun ya da sözün önündeki 200, arkasındaki 40 karakter: mailin amacı burada yazar. */
+    /** Kodun ya da sözün önündeki 320, arkasındaki 60 karakter: mailin amacı burada yazar. */
     private function around(string $text, int $at): string
     {
-        return mb_substr($text, max(0, $at - 200), min(200, $at) + 40);
+        return mb_substr($text, max(0, $at - 320), min(320, $at) + 60);
     }
 
     private function firstCandidate(string $pattern, string $text, int $from, int $span): ?string
