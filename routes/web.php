@@ -46,6 +46,7 @@ Route::middleware('auth')->group(function () {
         Route::post('/hesaplar', [AccountController::class, 'store'])->name('accounts.store');
         Route::post('/hesaplar/toplu', [AccountController::class, 'bulk'])->name('accounts.bulk');
         Route::get('/hesaplar/{account}/duzenle', [AccountController::class, 'edit'])->name('accounts.edit');
+        Route::get('/hesaplar/{account}', fn (\App\Models\Account $account) => redirect()->route('admin.accounts.edit', $account))->name('accounts.show');
         Route::put('/hesaplar/{account}', [AccountController::class, 'update'])->name('accounts.update');
         Route::delete('/hesaplar/{account}', [AccountController::class, 'destroy'])->name('accounts.destroy');
         Route::post('/hesaplar/{account}/dene', [AccountController::class, 'test'])->middleware('throttle:6,1')->name('accounts.test');

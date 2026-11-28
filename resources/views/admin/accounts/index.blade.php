@@ -37,25 +37,46 @@
     @else
         <ul class="tiles stagger" role="list">
             @foreach ($accounts as $account)
+                @php
+                    $game = $account->game;
+                    $wide = $game?->wideUrl();
+                    $cover = $game?->coverUrl();
+                    $hasArt = (bool) ($wide || $cover);
+                @endphp
                 <li>
-                    <a href="{{ route('admin.accounts.edit', $account) }}" @class(['tile', 'spot', 'is-dim' => ! $account->is_active])>
-                        <span class="tile__top">
-                            @if ($cover = $account->game?->coverUrl())
-                                <span class="plat plat--cover" data-p="{{ $account->platform }}" aria-hidden="true">
-                                    <img src="{{ $cover }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+                    <a href="{{ route('admin.accounts.edit', $account) }}" @class(['tile', 'tile--art' => $hasArt, 'spot', 'is-dim' => ! $account->is_active])>
+                        @if ($hasArt)
+                            <span class="tile__art" aria-hidden="true">
+                                @if ($wide)
+                                    <img class="tile__img" src="{{ $wide }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+                                @else
+                                    <img class="tile__blur" src="{{ $cover }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+                                    <img class="tile__poster" src="{{ $cover }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+                                @endif
+                                <span @class(['tile__badge', 'state', 'state--on' => $account->is_active])>{{ $account->is_active ? 'Kod veriyor' : 'Durduruldu' }}</span>
+                            </span>
+                            <span class="tile__body">
+                                <span class="tile__title">{{ $account->title }}</span>
+                                <span class="tile__sub">{{ $account->platformLabel() }}</span>
+                                <span class="chips">
+                                    @if ($account->hasMailbox())<span class="chip">Mail kodu</span>@endif
+                                    @if ($account->hasTotp())<span class="chip">2FA</span>@endif
                                 </span>
-                            @else
+                                <span class="tile__foot"><strong>{{ $account->unused_count }}</strong> satılmamış anahtar</span>
+                            </span>
+                        @else
+                            <span class="tile__top">
                                 <span class="plat" data-p="{{ $account->platform }}" aria-hidden="true">{{ $account->platformMark() }}</span>
-                            @endif
-                            <span @class(['state', 'state--on' => $account->is_active])>{{ $account->is_active ? 'Kod veriyor' : 'Durduruldu' }}</span>
-                        </span>
-                        <span class="tile__title">{{ $account->title }}</span>
-                        <span class="tile__sub">{{ $account->platformLabel() }}</span>
-                        <span class="chips">
-                            @if ($account->hasMailbox())<span class="chip">Mail kodu</span>@endif
-                            @if ($account->hasTotp())<span class="chip">2FA</span>@endif
-                        </span>
-                        <span class="tile__foot"><strong>{{ $account->unused_count }}</strong> satılmamış anahtar</span>
+                                <span @class(['state', 'state--on' => $account->is_active])>{{ $account->is_active ? 'Kod veriyor' : 'Durduruldu' }}</span>
+                            </span>
+                            <span class="tile__title">{{ $account->title }}</span>
+                            <span class="tile__sub">{{ $account->platformLabel() }}</span>
+                            <span class="chips">
+                                @if ($account->hasMailbox())<span class="chip">Mail kodu</span>@endif
+                                @if ($account->hasTotp())<span class="chip">2FA</span>@endif
+                            </span>
+                            <span class="tile__foot"><strong>{{ $account->unused_count }}</strong> satılmamış anahtar</span>
+                        @endif
                     </a>
                 </li>
             @endforeach
