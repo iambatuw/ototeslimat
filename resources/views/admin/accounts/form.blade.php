@@ -6,7 +6,7 @@
     $useTotp = (bool) old('use_totp', $editing ? $account->hasTotp() : false);
     $current = old('platform', $account->platform);
     $isSteam = $current === 'steam';
-    $catalog = Setting::flag('games_catalog') ? \App\Models\Game::orderBy('platform')->orderBy('name')->get(['id', 'name', 'platform']) : collect();
+    $catalog = Setting::flag('games_catalog') ? \App\Models\Game::orderBy('platform')->orderBy('name')->get(['id', 'name', 'platform', 'cover']) : collect();
     $bulkFirst = ! $editing && $errors->bulk->any();
     // Önizleme ve alanlar için platform bilgisi: işaret, grup (oyun mu).
     $meta = collect($platforms)->map(fn ($p, $key) => [
@@ -63,7 +63,7 @@
         <div id="tek" class="acctform__pane" data-pane="tek" @if ($bulkFirst) hidden @endif>
         <form method="POST" novalidate data-busy data-account-form class="acctform__grid"
             action="{{ $editing ? route('admin.accounts.update', $account) : route('admin.accounts.store') }}"
-            data-presets='@json(config('guard.mail_presets'))' data-providers='@json($mailProviders)' data-platforms='@json($meta)'>
+            data-presets='@json(config('guard.mail_presets'))' data-providers='@json($mailProviders)' data-platforms='@json($meta)' data-suggest-url="{{ route('admin.games.suggest') }}">
             @csrf
             @if ($editing) @method('PUT') @endif
 
@@ -113,20 +113,24 @@
                     </div>
                     <p class="hint">Doldurursan müşteri kendi sayfasında bu hesap adını ve şifreyi tek tıkla kopyalayabilir.</p>
 
-                    @if ($catalog->isNotEmpty())
+                    @if (\App\Models\Setting::flag('games_catalog'))
                         <div class="field" data-for-game @unless ($meta[$current]['game'] ?? false) hidden @endunless>
                             <label for="game_id">Katalogdaki oyun <span class="optional">(isteğe bağlı)</span></label>
                             <select id="game_id" name="game_id" class="select">
-                                <option value="">Bağlama</option>
+                                <option value="">Otomatik bul / Bağlama</option>
                                 @foreach ($catalog->groupBy('platform') as $platform => $items)
                                     <optgroup label="{{ config("guard.platforms.$platform.label", $platform) }}">
                                         @foreach ($items as $game)
-                                            <option value="{{ $game->id }}" @selected((int) old('game_id', $account->game_id) === $game->id)>{{ $game->name }}</option>
+                                            <option value="{{ $game->id }}" data-name="{{ mb_strtolower($game->name) }}" data-cover="{{ $game->wideUrl() ?? $game->coverUrl() ?? '' }}" @selected((int) old('game_id', $account->game_id) === $game->id)>{{ $game->name }}</option>
                                         @endforeach
                                     </optgroup>
                                 @endforeach
                             </select>
-                            <p class="{{ $errors->has('game_id') ? 'error' : 'hint' }}">{{ $errors->first('game_id') ?: 'Bağlarsan müşterinin kartında oyunun kapağı görünür.' }}</p>
+                            <div class="game-preview" data-game-preview hidden>
+                                <img src="" alt="" referrerpolicy="no-referrer">
+                                <span class="game-preview__text"></span>
+                            </div>
+                            <p class="{{ $errors->has('game_id') ? 'error' : 'hint' }}">{{ $errors->first('game_id') ?: 'Hesap adını yazdığında eşleşen oyun ve kapak otomatik seçilir.' }}</p>
                         </div>
                     @endif
                 </section>

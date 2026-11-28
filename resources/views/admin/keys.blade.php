@@ -113,7 +113,8 @@
                         <p>Bu liste sayfadan ayrılınca kapanır; anahtarlar aşağıdaki tabloda kalır.</p>
                     </div>
                     <div class="row">
-                        <button type="button" class="btn btn--secondary btn--s" data-download-txt="#fresh-txt">TXT indir</button>
+                        @php($freshFile = session('fresh_target') ? \Illuminate\Support\Str::slug(session('fresh_target'), '_').'_anahtarlar.txt' : 'anahtarlar.txt')
+                        <button type="button" class="btn btn--secondary btn--s" data-download-txt="#fresh-txt" data-download-name="{{ $freshFile }}">TXT indir</button>
                         <button type="button" class="btn btn--primary btn--s" data-copy="#fresh-list">Hepsini kopyala</button>
                     </div>
                 </div>

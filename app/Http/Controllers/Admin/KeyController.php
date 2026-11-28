@@ -11,6 +11,7 @@ use App\Support\KeyCode;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -87,14 +88,17 @@ class KeyController extends Controller
         });
 
         $forPackage = ! empty($data['package_id']);
+        $targetModel = $forPackage ? Package::find($data['package_id']) : Account::find($data['account_id']);
+        $targetTitle = $forPackage ? $targetModel?->name : $targetModel?->title;
 
         Activity::log('key.created', [
-            'account' => $forPackage ? null : Account::find($data['account_id']),
+            'account' => $forPackage ? null : $targetModel,
             'meta' => ['count' => count($codes), 'label' => $data['label'] ?? null, 'package_id' => $data['package_id'] ?? null],
         ]);
 
-        return redirect()->route('admin.keys.index', ['hedef' => $forPackage ? 'package:'.$data['package_id'] : 'account:'.$data['account_id']])
+        return redirect()->route('admin.keys.index', ['hedef' => $forPackage ? 'package-'.$data['package_id'] : 'account-'.$data['account_id']])
             ->with('fresh_keys', $codes)
+            ->with('fresh_target', $targetTitle)
             ->with('status', count($codes).' anahtar üretildi.');
     }
 
@@ -172,6 +176,25 @@ class KeyController extends Controller
     {
         $query = $this->filtered($request)->latest();
 
+        $title = null;
+        if ($accId = $request->integer('account')) {
+            $title = Account::find($accId)?->title;
+        } elseif ($pkgId = $request->integer('package')) {
+            $title = Package::find($pkgId)?->name;
+        } else {
+            $accIds = (clone $query)->whereNotNull('account_id')->distinct()->pluck('account_id');
+            $pkgIds = (clone $query)->whereNotNull('package_id')->distinct()->pluck('package_id');
+            if ($accIds->count() === 1 && $pkgIds->isEmpty()) {
+                $title = Account::find($accIds->first())?->title;
+            } elseif ($pkgIds->count() === 1 && $accIds->isEmpty()) {
+                $title = Package::find($pkgIds->first())?->name;
+            }
+        }
+
+        $filename = $title
+            ? Str::slug($title, '_').'_anahtarlar.txt'
+            : 'anahtarlar-'.now()->format('Y-m-d-His').'.txt';
+
         return response()->streamDownload(function () use ($query) {
             $out = fopen('php://output', 'w');
             $first = true;
@@ -187,7 +210,7 @@ class KeyController extends Controller
             });
 
             fclose($out);
-        }, 'anahtarlar-'.now()->format('Y-m-d-His').'.txt', ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }, $filename, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
     private function filtered(Request $request): Builder

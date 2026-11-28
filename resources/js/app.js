@@ -36,7 +36,7 @@ document.addEventListener('click', (event) => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `anahtarlar-${new Date().toISOString().slice(0, 10)}.txt`;
+        a.download = dl.dataset.downloadName || `anahtarlar-${new Date().toISOString().slice(0, 10)}.txt`;
         a.click();
         URL.revokeObjectURL(url);
         return;
@@ -158,6 +158,74 @@ if (accountForm) {
     };
     platform?.addEventListener('change', syncPlatform);
     if (platform) syncPlatform();
+
+    // Hesap adı yazıldıkça katalogda eşleşen oyunu otomatik seç ve kapak önizlemesi göster.
+    const titleInput = accountForm.querySelector('[name="title"]');
+    const gameSelect = accountForm.querySelector('[name="game_id"]');
+    const gamePreview = accountForm.querySelector('[data-game-preview]');
+    const suggestUrl = accountForm.dataset.suggestUrl;
+    let gameTimer = null;
+
+    const showGamePreview = (cover, text) => {
+        if (!gamePreview) return;
+        if (!cover) {
+            gamePreview.hidden = true;
+            return;
+        }
+        gamePreview.querySelector('img').src = cover;
+        gamePreview.querySelector('.game-preview__text').textContent = text;
+        gamePreview.hidden = false;
+    };
+
+    const syncSelectedGamePreview = () => {
+        if (!gameSelect) return;
+        const opt = gameSelect.selectedOptions[0];
+        if (opt && opt.value && opt.dataset.cover) {
+            showGamePreview(opt.dataset.cover, `Seçili oyun kapağı: ${opt.textContent.trim()}`);
+            return true;
+        }
+        showGamePreview('', '');
+        return false;
+    };
+
+    gameSelect?.addEventListener('change', syncSelectedGamePreview);
+
+    titleInput?.addEventListener('input', () => {
+        if (!gameSelect) return;
+        const q = titleInput.value.trim().toLowerCase();
+        if (q.length < 2) {
+            if (!gameSelect.value) showGamePreview('', '');
+            return;
+        }
+
+        const options = [...gameSelect.querySelectorAll('option[data-name]')];
+        const exact = options.find((o) => o.dataset.name === q);
+        if (exact) {
+            gameSelect.value = exact.value;
+            syncSelectedGamePreview();
+            return;
+        }
+
+        const info = meta[platform?.value] ?? {};
+        if (!info.game || !suggestUrl) return;
+
+        clearTimeout(gameTimer);
+        gameTimer = setTimeout(async () => {
+            try {
+                const res = await fetch(`${suggestUrl}?q=${encodeURIComponent(titleInput.value.trim())}`, { headers: { Accept: 'application/json' } });
+                if (!res.ok) return;
+                const data = await res.json();
+                const hit = data.items?.[0];
+                if (hit && (hit.wide || hit.cover)) {
+                    showGamePreview(hit.wide || hit.cover, `Steam'den otomatik eşleşecek: ${hit.name}`);
+                } else {
+                    showGamePreview('', '');
+                }
+            } catch {}
+        }, 400);
+    });
+
+    syncSelectedGamePreview();
 }
 
 /* ---------- Renk seçici ile metin alanını eşle ---------- */
