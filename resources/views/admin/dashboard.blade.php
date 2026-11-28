@@ -225,19 +225,4 @@
             @endif
         </section>
     </div>
-
-    {{-- Kurulum adımları görünürken boş hareket kutusu yer kaplamasın. --}}
-    @unless (! $ready && $recent->isEmpty())
-    <section class="panel panel--scroll" aria-labelledby="recent-title">
-        <div class="panel__head">
-            <h2 id="recent-title">Son hareketler</h2>
-            <a href="{{ route('admin.logs') }}" class="btn btn--secondary btn--s">Tümünü gör</a>
-        </div>
-        @if ($recent->isEmpty())
-            <div class="blank blank--s"><p>Müşteriler anahtar ekleyip kod aldıkça burada görünür.</p></div>
-        @else
-            @include('admin.partials.log-table', ['logs' => $recent])
-        @endif
-    </section>
-    @endunless
 </x-layouts.app>

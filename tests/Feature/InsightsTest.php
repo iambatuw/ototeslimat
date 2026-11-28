@@ -56,7 +56,7 @@ class InsightsTest extends TestCase
 
         $this->assertCount(1, $rows);
         $this->assertSame('Bozuk', $rows[0]->account->title);
-        $this->assertSame(2, $rows[0]->failed);
+        $this->assertSame(1, $rows[0]->failed);
         $this->assertSame('posta kutusuna bağlanılamadı', $rows[0]->reason);
     }
 
@@ -115,17 +115,18 @@ class InsightsTest extends TestCase
     public function test_dashboard_shows_the_new_panels(): void
     {
         $account = $this->account('Bozuk hesap');
-        $this->log('code.failed', ['account_id' => $account->id, 'meta' => ['reason' => 'no_mail']]);
+        $this->log('code.failed', ['account_id' => $account->id, 'meta' => ['reason' => 'imap_connect']]);
         $this->key($account);
 
         $this->actingAs($this->admin())->get('/yonetim')
             ->assertOk()
             ->assertSee('Hesap sağlığı')
             ->assertSee('Bozuk hesap')
-            ->assertSee('son mailde kod yok')
+            ->assertSee('posta kutusuna bağlanılamadı')
             ->assertSee('1 anahtar kaldı')
             ->assertSee('Platformlar')
-            ->assertSee('En çok kod alanlar');
+            ->assertSee('En çok kod alanlar')
+            ->assertDontSee('Son hareketler');
     }
 
     public function test_search_finds_keys_customers_and_accounts(): void

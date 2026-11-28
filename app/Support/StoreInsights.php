@@ -19,17 +19,17 @@ class StoreInsights
     private const FAILED = "sum(case when activity_logs.event = 'code.failed' then 1 else 0 end)";
 
     /**
-     * Hesap sağlığında sayılan hatalar: anahtar kuralından doğanlar (hakkı bitti, dönem hakkı
-     * dolu, bekleme, süre, iptal) hesabın sorunu değildir, sayılmaz. meta JSON metin olarak aranır
-     * (SQLite ve MySQL'de aynı).
+     * Hesap sağlığında sayılmayan nedenler: anahtar kuralından doğanlar (hakkı bitti, dönem hakkı
+     * dolu, bekleme, süre, iptal), henüz mail düşmemiş olması (no_mail) veya güvenlik amaçlı
+     * gizlenen mailler (blocked_purpose) hesabın teknik arızası değildir, sayılmaz.
      */
-    private const RULE_REASONS = ['used_up', 'period', 'cooldown', 'expired', 'revoked', 'bad_type', 'pick_full', 'pick_invalid', 'pick_inactive'];
+    private const RULE_REASONS = ['used_up', 'period', 'cooldown', 'expired', 'revoked', 'bad_type', 'pick_full', 'pick_invalid', 'pick_inactive', 'no_mail', 'blocked_purpose'];
 
     private static function broken(): string
     {
         $skip = collect(self::RULE_REASONS)->map(fn ($reason) => "activity_logs.meta not like '%\"reason\":\"{$reason}\"%'")->implode(' and ');
 
-        return "sum(case when activity_logs.event = 'code.failed' and {$skip} then 1 else 0 end)";
+        return "sum(case when activity_logs.event = 'code.failed' and (activity_logs.meta is null or ({$skip})) then 1 else 0 end)";
     }
 
     /**
