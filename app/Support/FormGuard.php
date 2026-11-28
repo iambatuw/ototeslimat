@@ -71,7 +71,8 @@ class FormGuard
                 ]);
             }
 
-            if ((int) $request->input('_hm', 0) < 1) {
+            $hm = (string) $request->input('_hm', '');
+            if (! preg_match('/^(\d+):(\d+):(\d+)$/', $hm, $m) || (int) $m[1] < 1) {
                 throw ValidationException::withMessages([
                     $errorKey => 'Otomatik gönderim algılandı. Lütfen formu kendin doldurup tekrar dene.',
                 ]);

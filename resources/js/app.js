@@ -1230,31 +1230,33 @@ if (accountPreview && accountForm) {
     window.__dfp = fp;
     document.querySelectorAll('[data-dfp]').forEach((el) => (el.value = fp));
 
-    // Fare hareketi, klavye ve dokunma etkileşim sayacı (_hm)
+    // Gerçek insan etkileşimi takibi: fare hareketi, tıklama, klavye, dokunma ve giriş (insanları rahatsız etmeden botları yakalar)
     const hmInputs = document.querySelectorAll('[data-hm]');
     if (hmInputs.length) {
-        let count = 0;
-        const bump = () => {
-            count++;
-            hmInputs.forEach((el) => (el.value = String(count)));
+        let events = 0;
+        let lastX = -1;
+        let lastY = -1;
+        let moves = 0;
+        const startedAt = Date.now();
+        const syncHm = () => {
+            const elapsed = Math.max(0, Date.now() - startedAt);
+            const val = `${events}:${moves}:${elapsed}`;
+            hmInputs.forEach((el) => (el.value = val));
         };
-        ['pointermove', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, bump, { passive: true }));
-    }
-
-    // Google reCAPTCHA v3 görünmez token doldurma
-    const rcInputs = document.querySelectorAll('[data-recaptcha-token]');
-    if (rcInputs.length) {
-        const refreshRc = () => {
-            if (!window.grecaptcha?.execute) return;
-            rcInputs.forEach((el) => {
-                window.grecaptcha.ready(() => {
-                    window.grecaptcha.execute(el.dataset.recaptchaToken, { action: 'submit' })
-                        .then((token) => { el.value = token; })
-                        .catch(() => {});
-                });
-            });
+        const bump = (e) => {
+            events++;
+            if (e && typeof e.clientX === 'number' && typeof e.clientY === 'number') {
+                if (e.clientX !== lastX || e.clientY !== lastY) {
+                    moves++;
+                    lastX = e.clientX;
+                    lastY = e.clientY;
+                }
+            }
+            syncHm();
         };
-        setTimeout(refreshRc, 900);
-        setInterval(refreshRc, 90000);
+        ['pointermove', 'pointerdown', 'keydown', 'touchstart', 'input'].forEach((ev) =>
+            window.addEventListener(ev, bump, { passive: true })
+        );
+        document.querySelectorAll('form').forEach((f) => f.addEventListener('submit', syncHm));
     }
 })();

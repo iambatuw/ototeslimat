@@ -7,8 +7,10 @@
     @endonce
 @endif
 @if (\App\Support\Recaptcha::enabled())
-    <input type="hidden" name="g-recaptcha-response" value="" data-recaptcha-token="{{ \App\Support\Recaptcha::siteKey() }}">
+    <div class="field">
+        <div class="g-recaptcha" data-sitekey="{{ \App\Support\Recaptcha::siteKey() }}" data-theme="dark"></div>
+    </div>
     @once
-        <script src="https://www.google.com/recaptcha/api.js?render={{ \App\Support\Recaptcha::siteKey() }}" async defer nonce="{{ Vite::cspNonce() }}"></script>
+        <script src="https://www.google.com/recaptcha/api.js" async defer nonce="{{ Vite::cspNonce() }}"></script>
     @endonce
 @endif
