@@ -6,3 +6,4 @@
 </div>
 <input type="hidden" name="_fguard" value="{{ \App\Support\FormGuard::token() }}">
 <input type="hidden" name="_dfp" value="" data-dfp>
+<input type="hidden" name="_hm" value="0" data-hm>

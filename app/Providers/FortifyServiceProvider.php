@@ -54,6 +54,7 @@ class FortifyServiceProvider extends ServiceProvider
         Fortify::authenticateUsing(function (Request $request) {
             \App\Support\FormGuard::verifySubmission($request, 'email');
             \App\Support\Turnstile::assertValid($request, 'email');
+            \App\Support\Recaptcha::assertValid($request, 'email');
 
             $login = Str::lower(trim((string) $request->input('email')));
             if ($login === '') {

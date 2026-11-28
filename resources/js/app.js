@@ -1229,4 +1229,32 @@ if (accountPreview && accountForm) {
     const fp = `${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`;
     window.__dfp = fp;
     document.querySelectorAll('[data-dfp]').forEach((el) => (el.value = fp));
+
+    // Fare hareketi, klavye ve dokunma etkileşim sayacı (_hm)
+    const hmInputs = document.querySelectorAll('[data-hm]');
+    if (hmInputs.length) {
+        let count = 0;
+        const bump = () => {
+            count++;
+            hmInputs.forEach((el) => (el.value = String(count)));
+        };
+        ['pointermove', 'keydown', 'touchstart'].forEach((ev) => window.addEventListener(ev, bump, { passive: true }));
+    }
+
+    // Google reCAPTCHA v3 görünmez token doldurma
+    const rcInputs = document.querySelectorAll('[data-recaptcha-token]');
+    if (rcInputs.length) {
+        const refreshRc = () => {
+            if (!window.grecaptcha?.execute) return;
+            rcInputs.forEach((el) => {
+                window.grecaptcha.ready(() => {
+                    window.grecaptcha.execute(el.dataset.recaptchaToken, { action: 'submit' })
+                        .then((token) => { el.value = token; })
+                        .catch(() => {});
+                });
+            });
+        };
+        setTimeout(refreshRc, 900);
+        setInterval(refreshRc, 90000);
+    }
 })();

@@ -63,11 +63,19 @@ class FormGuard
             ]);
         }
 
-        // 3) Cihaz parmak izi kontrolü
-        if (! app()->runningUnitTests() && ! filled($request->input('_dfp'))) {
-            throw ValidationException::withMessages([
-                $errorKey => 'Tarayıcı doğrulaması alınamadı. JavaScript açıkken sayfayı yenileyip tekrar dene.',
-            ]);
+        // 3) Cihaz parmak izi ve insan etkileşimi (fare/dokunma/klavye) kontrolü
+        if (! app()->runningUnitTests()) {
+            if (! filled($request->input('_dfp'))) {
+                throw ValidationException::withMessages([
+                    $errorKey => 'Tarayıcı doğrulaması alınamadı. JavaScript açıkken sayfayı yenileyip tekrar dene.',
+                ]);
+            }
+
+            if ((int) $request->input('_hm', 0) < 1) {
+                throw ValidationException::withMessages([
+                    $errorKey => 'Otomatik gönderim algılandı. Lütfen formu kendin doldurup tekrar dene.',
+                ]);
+            }
         }
     }
 

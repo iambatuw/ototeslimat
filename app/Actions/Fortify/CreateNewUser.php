@@ -26,6 +26,7 @@ class CreateNewUser implements CreatesNewUsers
         abort_unless(\App\Models\Setting::flag('registration_open'), 404);
         \App\Support\FormGuard::verifySubmission(request(), 'username');
         \App\Support\Turnstile::assertValid(request(), 'username');
+        \App\Support\Recaptcha::assertValid(request(), 'username');
 
         if (isset($input['username'])) {
             $input['username'] = Str::lower(trim((string) $input['username']));
