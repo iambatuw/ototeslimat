@@ -331,7 +331,11 @@ class CodePanel {
     async request(url, poll) {
         const response = await fetch(poll ? `${url}?poll=1` : url, {
             method: 'POST',
-            headers: { 'X-CSRF-TOKEN': csrf(), Accept: 'application/json' },
+            headers: {
+                'X-CSRF-TOKEN': csrf(),
+                'X-Device-FP': window.__dfp || '',
+                Accept: 'application/json',
+            },
             credentials: 'same-origin',
         });
         const data = await response.json().catch(() => ({}));
@@ -1195,8 +1199,6 @@ if (accountPreview && accountForm) {
 
 /* ---------- Cihaz parmak izi (_dfp) ---------- */
 (() => {
-    const inputs = document.querySelectorAll('[data-dfp]');
-    if (!inputs.length) return;
     const parts = [
         navigator.userAgent || '',
         navigator.language || '',
@@ -1225,5 +1227,6 @@ if (accountPreview && accountForm) {
         h2 = Math.imul(h2 ^ (ch + i), 0x01000193) >>> 0;
     }
     const fp = `${h1.toString(16).padStart(8, '0')}${h2.toString(16).padStart(8, '0')}`;
-    inputs.forEach((el) => (el.value = fp));
+    window.__dfp = fp;
+    document.querySelectorAll('[data-dfp]').forEach((el) => (el.value = fp));
 })();

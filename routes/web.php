@@ -21,7 +21,7 @@ Route::get('/oyunlar', App\Http\Controllers\GameCatalogController::class)->name(
 Route::get('/onay', [QuickCodeController::class, 'show'])->name('quick');
 Route::post('/onay', [QuickCodeController::class, 'open'])->middleware('throttle:redeem')->name('quick.open');
 Route::post('/onay/cik', [QuickCodeController::class, 'close'])->name('quick.close');
-Route::post('/onay/kod/{type}', [QuickCodeController::class, 'code'])->middleware('throttle:guard-code')->name('quick.code');
+Route::post('/onay/kod/{type}', [QuickCodeController::class, 'code'])->middleware(['throttle:guard-code', 'api.guard'])->name('quick.code');
 
 Route::middleware('auth')->group(function () {
     Route::get('/hesabim', [ProfileController::class, 'show'])->name('profile');
@@ -29,7 +29,7 @@ Route::middleware('auth')->group(function () {
     // Müşteri
     Route::get('/kodlarim', [HomeController::class, 'index'])->name('home');
 
-    Route::middleware('role:customer')->group(function () {
+    Route::middleware(['role:customer', 'api.guard'])->group(function () {
         Route::post('/anahtar', [HomeController::class, 'redeem'])->middleware('throttle:redeem')->name('redeem');
         Route::post('/kod/{key}/{account}/{type}', [HomeController::class, 'code'])->withTrashed()->middleware('throttle:guard-code')->name('code');
         Route::post('/paket/{key}/sec', [HomeController::class, 'pick'])->middleware('throttle:guard-code')->name('pick');

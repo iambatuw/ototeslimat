@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias([
             'role' => EnsureRole::class,
+            'api.guard' => \App\Http\Middleware\VerifyApiClient::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

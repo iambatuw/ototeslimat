@@ -9,6 +9,8 @@
             <input id="email" name="email" type="email" class="input" value="{{ old('email') }}" autocomplete="email" inputmode="email" required autofocus @error('email') aria-invalid="true" @enderror>
             <p class="error">@error('email'){{ $message }}@enderror</p>
         </div>
+        <x-form-guard />
+        <x-turnstile />
         <button type="submit" class="btn btn--primary btn--block" data-busy-text="Gönderiliyor">Bağlantıyı gönder</button>
     </form>
 
