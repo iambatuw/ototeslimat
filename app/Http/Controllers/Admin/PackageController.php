@@ -33,7 +33,7 @@ class PackageController extends Controller
         $this->save($request, $package);
         Activity::log('package.saved', ['meta' => ['name' => $package->name, 'new' => true]]);
 
-        return redirect()->route('admin.keys.index', ['hedef' => 'package:'.$package->id])->with('status', $package->name.' oluşturuldu. Şimdi bu paketin anahtarlarını üret.');
+        return redirect()->route('admin.keys.index', ['hedef' => 'package-'.$package->id])->with('status', $package->name.' oluşturuldu. Şimdi bu paketin anahtarlarını üret.');
     }
 
     public function edit(Package $package)

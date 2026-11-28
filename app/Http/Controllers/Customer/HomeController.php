@@ -80,7 +80,7 @@ class HomeController extends Controller
 
         // Aynı anda iki kişi denese bile yalnızca biri alabilir.
         $now = now();
-        $claimed = ProductKey::whereKey($key->id)->whereNull('redeemed_by')->update([
+        $claimed = ProductKey::whereKey($key->id)->whereNull('redeemed_by')->whereNull('redeemed_at')->update([
             'redeemed_by' => $user->id,
             'redeemed_at' => $now,
             'expires_at' => $key->valid_days ? $now->copy()->addDays($key->valid_days) : null,
@@ -127,7 +127,7 @@ class HomeController extends Controller
 
         if ($created) {
             Activity::log('request.created', ['key' => $key, 'account' => $account, 'meta' => ['reason' => $reason]]);
-            Notifier::send('request', $request->user()->email.' '.$account->title.' için ek kod hakkı istiyor ('.RightRequest::REASONS[$reason].').'."\n".route('admin.customers.show', $request->user()), 'request-'.$key->id, 30);
+            Notifier::send('request', $request->user()->handle().' '.$account->title.' için ek kod hakkı istiyor ('.RightRequest::REASONS[$reason].').'."\n".route('admin.customers.show', $request->user()), 'request-'.$key->id, 30);
         }
 
         $message = 'İsteğin satıcına gitti. Onaylayınca bu sayfadan yeniden kod alabilirsin.';
