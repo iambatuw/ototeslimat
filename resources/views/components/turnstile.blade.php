@@ -3,7 +3,7 @@
         <div class="g-recaptcha" data-sitekey="{{ \App\Support\Recaptcha::siteKey() }}" data-theme="dark"></div>
     </div>
     @once
-        <script src="https://www.google.com/recaptcha/api.js" async defer nonce="{{ Vite::cspNonce() }}"></script>
+        <script src="https://www.google.com/recaptcha/enterprise.js" async defer nonce="{{ Vite::cspNonce() }}"></script>
     @endonce
 @endif
 @if (\App\Support\Turnstile::enabled())
