@@ -26,11 +26,20 @@ class VerifyApiClient
             abort(403, 'Geçersiz istemci.');
         }
 
-        // Oturumda cihaz parmak izi bağlıysa AJAX isteklerinde de aynı parmak izi aranır.
-        if ($request->expectsJson() && $request->hasSession() && ($bound = $request->session()->get('device_fp'))) {
-            $incoming = FormGuard::sessionFingerprint($request);
-            if (! hash_equals($bound, $incoming)) {
+        // Oturumda tarayıcı/cihaz bağlıysa farklı tarayıcıdan veya sahte parmak iziyle gelen istekleri reddet.
+        if ($request->expectsJson() && $request->hasSession()) {
+            $boundUa = $request->session()->get('device_ua');
+            $currentUa = hash('sha256', (string) $request->userAgent());
+
+            if ($boundUa !== null && ! hash_equals($boundUa, $currentUa)) {
                 abort(403, 'Cihaz doğrulaması uyuşmuyor. Sayfayı yenileyip tekrar giriş yap.');
+            }
+
+            $incomingFp = trim((string) $request->header('X-Device-FP', ''));
+            if ($incomingFp !== '' && ($boundFp = $request->session()->get('device_fp'))) {
+                if (! hash_equals($boundFp, FormGuard::sessionFingerprint($request))) {
+                    abort(403, 'Cihaz doğrulaması uyuşmuyor. Sayfayı yenileyip tekrar giriş yap.');
+                }
             }
         }
 

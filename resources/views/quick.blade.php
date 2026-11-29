@@ -1,4 +1,4 @@
-<x-layouts.guest title="Hızlı onay" :flip="true">
+<x-layouts.guest title="Hızlı onay" :flip="! $key" :bare="(bool) $key">
     @if (! $key)
         <h1>Kodunu al</h1>
         <p>Hesap açmana gerek yok. Sana verilen anahtarı yaz, doğrulama kodu bu sayfaya gelsin.</p>
@@ -35,6 +35,7 @@
                 $key->cooldown_minutes ? 'kodlar arası '.$key->cooldown_minutes.' dk' : null,
             ];
         @endphp
+        <div class="auth__box quick-open-box enter">
         <h1>{{ $account->platformLabel() }} kodun</h1>
         <p>Platformda giriş yap, kod istediğinde aşağıdaki düğmeye bas. Bu sayfayı kapatma.</p>
 
@@ -73,5 +74,6 @@
             @csrf
             <button type="submit" class="btn btn--ghost btn--s">Başka anahtar gir</button>
         </form>
+        </div>
     @endif
 </x-layouts.guest>
