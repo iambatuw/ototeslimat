@@ -60,28 +60,8 @@
                             </span>
                         @else
                             <span class="tile__art tile__art--brand" data-p="{{ $account->platform }}" aria-hidden="true">
-                                <span class="tile__brandmark" lang="en">
-                                    @switch($account->platform)
-                                        @case('netflix')
-                                            <svg class="tile__logo tile__logo--netflix" viewBox="0 0 220 56" role="img" aria-label="Netflix">
-                                                <text x="110" y="42" text-anchor="middle" fill="#E50914" font-family="'Arial Black', Impact, sans-serif" font-size="42" font-weight="900" letter-spacing="3">NETFLIX</text>
-                                            </svg>
-                                            @break
-                                        @case('chatgpt')
-                                            <svg class="tile__logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3a4.5 4.5 0 0 1 4.2 2.9 4.5 4.5 0 0 1 2.9 6.6 4.5 4.5 0 0 1-2.6 6.7A4.5 4.5 0 0 1 12 21a4.5 4.5 0 0 1-4.2-2.9 4.5 4.5 0 0 1-2.9-6.6 4.5 4.5 0 0 1 2.6-6.7A4.5 4.5 0 0 1 12 3Z"/></svg>
-                                            <span class="tile__brandname">ChatGPT</span>
-                                            @break
-                                        @case('prime')
-                                            <span class="tile__brandname tile__brandname--lg">prime video</span>
-                                            <svg class="tile__arc" viewBox="0 0 120 18" fill="none"><path d="M10 4c32 14 68 14 100 0" stroke="#00A8E1" stroke-width="3.5" stroke-linecap="round"/><path d="m103 2 9 2-4 8" stroke="#00A8E1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                            @break
-                                        @case('disney')
-                                            <svg class="tile__arc" viewBox="0 0 120 22" fill="none"><path d="M12 18c26-16 68-16 96-2" stroke="#60A5FA" stroke-width="2.5" stroke-linecap="round"/></svg>
-                                            <span class="tile__brandname tile__brandname--lg">Disney+</span>
-                                            @break
-                                        @default
-                                            <span class="tile__brandname tile__brandname--lg">{{ $account->platformLabel() }}</span>
-                                    @endswitch
+                                <span class="tile__brandmark">
+                                    <x-platform-logo :platform="$account->platform" :label="$account->platformLabel()" />
                                 </span>
                                 <span class="tile__badge">
                                     <span @class(['state', 'state--on' => $account->is_active])>{{ $account->is_active ? 'Kod veriyor' : 'Durduruldu' }}</span>
