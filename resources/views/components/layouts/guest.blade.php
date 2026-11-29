@@ -13,6 +13,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="description" content="{{ Setting::get('tagline') }}">
     <title>{{ $title }} | {{ Setting::get('tab_title') ?: $brand }}</title>
+    <link rel="preconnect" href="https://shared.akamai.steamstatic.com" crossorigin>
+    <link rel="dns-prefetch" href="https://shared.akamai.steamstatic.com">
     @if ($favicon)<link rel="icon" href="{{ asset($favicon) }}">@endif
     <x-motion />
     @vite(['resources/css/app.css', 'resources/js/app.js'])

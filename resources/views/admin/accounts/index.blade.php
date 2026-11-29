@@ -42,35 +42,34 @@
                     $wide = $game?->wideUrl();
                     $cover = $game?->coverUrl();
                     $hasArt = (bool) ($wide || $cover);
+                    $eager = $loop->index < 6;
                 @endphp
                 <li>
-                    <a href="{{ route('admin.accounts.edit', $account) }}" @class(['tile', 'tile--art' => $hasArt, 'spot', 'is-dim' => ! $account->is_active])>
+                    <a href="{{ route('admin.accounts.edit', $account) }}" @class(['tile', 'tile--art', 'spot', 'is-dim' => ! $account->is_active])>
                         @if ($hasArt)
                             <span class="tile__art" aria-hidden="true">
                                 @if ($wide)
-                                    <img class="tile__img" src="{{ $wide }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+                                    <img class="tile__img" src="{{ $wide }}" alt="" loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async" @if ($loop->index < 3) fetchpriority="high" @endif referrerpolicy="no-referrer">
                                 @else
-                                    <img class="tile__blur" src="{{ $cover }}" alt="" loading="lazy" referrerpolicy="no-referrer">
-                                    <img class="tile__poster" src="{{ $cover }}" alt="" loading="lazy" referrerpolicy="no-referrer">
+                                    <img class="tile__blur" src="{{ $cover }}" alt="" loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async" referrerpolicy="no-referrer">
+                                    <img class="tile__poster" src="{{ $cover }}" alt="" loading="{{ $eager ? 'eager' : 'lazy' }}" decoding="async" @if ($loop->index < 3) fetchpriority="high" @endif referrerpolicy="no-referrer">
                                 @endif
                                 <span class="tile__badge">
                                     <span @class(['state', 'state--on' => $account->is_active])>{{ $account->is_active ? 'Kod veriyor' : 'Durduruldu' }}</span>
                                 </span>
                             </span>
-                            <span class="tile__body">
-                                <span class="tile__title">{{ $account->title }}</span>
-                                <span class="tile__sub">{{ $account->platformLabel() }}</span>
-                                <span class="chips">
-                                    @if ($account->hasMailbox())<span class="chip">Mail kodu</span>@endif
-                                    @if ($account->hasTotp())<span class="chip">2FA</span>@endif
-                                </span>
-                                <span class="tile__foot"><strong>{{ $account->unused_count }}</strong> satılmamış anahtar</span>
-                            </span>
                         @else
-                            <span class="tile__top">
-                                <span class="plat" data-p="{{ $account->platform }}" aria-hidden="true">{{ $account->platformMark() }}</span>
-                                <span @class(['state', 'state--on' => $account->is_active])>{{ $account->is_active ? 'Kod veriyor' : 'Durduruldu' }}</span>
+                            <span class="tile__art tile__art--brand" data-p="{{ $account->platform }}" aria-hidden="true">
+                                <span class="tile__brandmark">
+                                    <span class="plat plat--hero" data-p="{{ $account->platform }}">{{ $account->platformMark() }}</span>
+                                    <span class="tile__brandname">{{ $account->platformLabel() }}</span>
+                                </span>
+                                <span class="tile__badge">
+                                    <span @class(['state', 'state--on' => $account->is_active])>{{ $account->is_active ? 'Kod veriyor' : 'Durduruldu' }}</span>
+                                </span>
                             </span>
+                        @endif
+                        <span class="tile__body">
                             <span class="tile__title">{{ $account->title }}</span>
                             <span class="tile__sub">{{ $account->platformLabel() }}</span>
                             <span class="chips">
@@ -78,7 +77,7 @@
                                 @if ($account->hasTotp())<span class="chip">2FA</span>@endif
                             </span>
                             <span class="tile__foot"><strong>{{ $account->unused_count }}</strong> satılmamış anahtar</span>
-                        @endif
+                        </span>
                     </a>
                 </li>
             @endforeach
