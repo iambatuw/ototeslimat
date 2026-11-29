@@ -46,7 +46,7 @@
         <section class="gbanner" aria-labelledby="games-title">
             <div class="gbanner__text">
                 <h1 id="games-title">Oyunlar</h1>
-                <p class="lead">Buradaki oyunlardan birini aldıysan girişte istenen kodu {{ $brand }}'ten beklemeden alırsın. Platforma göre süz, oyuna tıkla.</p>
+                <p class="lead">Buradaki oyunlardan birini aldıysan girişte istenen kodu {{ $brand }} üzerinden beklemeden alırsın. Platforma göre süz, oyuna tıkla.</p>
             </div>
             @if ($banner->isNotEmpty())
                 <div class="gbanner__art" aria-hidden="true">
