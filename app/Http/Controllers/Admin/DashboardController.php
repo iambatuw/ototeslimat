@@ -58,14 +58,6 @@ class DashboardController extends Controller
                 'key' => ProductKey::exists(),
                 'sold' => ProductKey::whereNotNull('redeemed_at')->exists(),
             ],
-            'codeRequests' => ActivityLog::with(['user:id,name,username,email,role', 'account:id,title,platform,deleted_at'])
-                ->whereIn('event', ['code.issued', 'code.failed'])
-                ->where(fn ($q) => $q->where('event', 'code.issued')
-                    ->orWhereNull('meta')
-                    ->orWhere('meta', 'not like', '%"reason":"no_mail"%'))
-                ->latest('id')
-                ->limit(10)
-                ->get(),
         ]);
     }
 }

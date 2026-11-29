@@ -126,6 +126,7 @@ class InsightsTest extends TestCase
             ->assertSee('1 anahtar kaldı')
             ->assertSee('Platformlar')
             ->assertSee('En çok kod alanlar')
+            ->assertDontSee('Son kod istekleri')
             ->assertDontSee('Son hareketler');
     }
 
