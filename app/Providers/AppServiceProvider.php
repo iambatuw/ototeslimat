@@ -61,11 +61,15 @@ class AppServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('guard-code', function (Request $request) use ($who) {
-            return Limit::perMinute(config('guard.limits.code_per_minute'))
-                ->by($who($request))
-                ->response(fn () => response()->json([
-                    'message' => 'Çok sık istek gönderdin. Bir dakika bekleyip tekrar dene.',
-                ], 429));
+            $limit = config('guard.limits.code_per_minute');
+            $reply = fn () => response()->json([
+                'message' => 'Çok sık istek gönderdin. Bir dakika bekleyip tekrar dene.',
+            ], 429);
+
+            return [
+                Limit::perMinute($limit)->by($who($request))->response($reply),
+                Limit::perMinute($limit * 2)->by('code-ip:'.$request->ip())->response($reply),
+            ];
         });
     }
 
