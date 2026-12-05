@@ -77,7 +77,7 @@ class GameController extends Controller
 
         foreach ($new as $name) {
             $match = $matches[$name] ?? null;
-            $cover = $autoCover ? ($match['cover'] ?? $match['wide'] ?? null) : null;
+            $cover = $autoCover ? SteamCatalog::cacheCover($match['cover'] ?? $match['wide'] ?? null, $name) : null;
             Game::create([
                 'name' => $name,
                 'platform' => $data['platform'],
@@ -133,7 +133,7 @@ class GameController extends Controller
                 continue;
             }
 
-            $game->cover = $match['cover'] ?? $match['wide'];
+            $game->cover = SteamCatalog::cacheCover($match['cover'] ?? $match['wide'], $game->name);
             if ($autoNote && blank($game->note) && filled($match['about'])) {
                 $game->note = $match['about'];
             }
@@ -208,7 +208,7 @@ class GameController extends Controller
         $match = SteamCatalog::bestMatches([$game->name])[$game->name] ?? null;
 
         if ($match) {
-            $game->cover = $match['cover'] ?? $match['wide'];
+            $game->cover = SteamCatalog::cacheCover($match['cover'] ?? $match['wide'], $game->name);
             $game->note = filled($game->note) ? $game->note : ($match['about'] ?: null);
         }
     }
@@ -242,7 +242,11 @@ class GameController extends Controller
             return $this->storeUpload($request->file('cover_file'));
         }
 
-        return $request->filled('cover_url') ? $request->input('cover_url') : $current;
+        if ($request->filled('cover_url')) {
+            return SteamCatalog::cacheCover($request->input('cover_url'), $request->input('name', 'cover'));
+        }
+
+        return $current;
     }
 
     private function storeUpload(UploadedFile $file): string

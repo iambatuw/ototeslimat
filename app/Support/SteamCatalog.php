@@ -242,6 +242,64 @@ class SteamCatalog
         return Str::limit($text, 297, '...', preserveWords: true);
     }
 
+    /**
+     * Harici kapak görselini bir kez public/uploads/covers altına indirir; Steam CDN 404/hız
+     * sınırına takılmamak için yerel yol döner. İndirilemezse orijinal adresi korur.
+     */
+    public static function cacheCover(?string $url, string $name = 'cover'): ?string
+    {
+        if (! $url || ! Str::startsWith($url, ['https://', 'http://'])) {
+            return $url;
+        }
+
+        $candidates = [$url];
+        if (preg_match('#^(https://[^/]*steamstatic\.com/(?:store_item_assets/)?steam/apps/\d+/)#', $url, $m)) {
+            $base = $m[1];
+            $candidates = array_values(array_unique([
+                $url,
+                $base.'library_600x900.jpg',
+                $base.'library_capsule.jpg',
+                $base.'header.jpg',
+            ]));
+        }
+
+        foreach ($candidates as $candidate) {
+            try {
+                $response = Http::timeout(8)->withHeaders(['User-Agent' => 'Mozilla/5.0'])->get($candidate);
+                if (! $response->successful()) {
+                    continue;
+                }
+
+                $bytes = $response->body();
+                $info = strlen($bytes) >= 1024 ? @getimagesizefromstring($bytes) : false;
+                if (! $info) {
+                    continue;
+                }
+
+                $ext = match ($info['mime'] ?? '') {
+                    'image/png' => 'png',
+                    'image/webp' => 'webp',
+                    default => 'jpg',
+                };
+
+                $dir = public_path('uploads/covers');
+                if (! is_dir($dir)) {
+                    mkdir($dir, 0755, true);
+                }
+
+                $slug = Str::slug($name, '_') ?: 'game';
+                $filename = $slug.'_'.substr(md5($candidate), 0, 10).'.'.$ext;
+                file_put_contents($dir.'/'.$filename, $bytes);
+
+                return 'uploads/covers/'.$filename;
+            } catch (Throwable) {
+                continue;
+            }
+        }
+
+        return $url;
+    }
+
     private static function fold(string $text): string
     {
         return trim(preg_replace('/[^a-z0-9]+/', ' ', Str::lower(Str::ascii($text))));

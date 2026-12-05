@@ -18,8 +18,8 @@ use Webklex\PHPIMAP\ClientManager;
  */
 class EmailCodeFetcher
 {
-    /** Her klasör ve gönderen için en fazla bu kadar mail okunur. */
-    private const PER_QUERY = 6;
+    /** Her klasör için en fazla bu kadar güncel mail okunur. */
+    private const PER_QUERY = 20;
 
     public function __construct(private readonly CodeExtractor $extractor) {}
 
@@ -112,21 +112,36 @@ class EmailCodeFetcher
 
     private function connect(Account $account): Client
     {
+        $config = [
+            'host' => $account->mail_host,
+            'port' => $account->mail_port ?: 993,
+            'encryption' => $account->mail_encryption === 'none' ? false : ($account->mail_encryption ?: 'ssl'),
+            'validate_cert' => true,
+            'username' => $account->mail_username,
+            'password' => $account->mail_password,
+            'protocol' => 'imap',
+            'timeout' => 8,
+        ];
+
         try {
-            $client = (new ClientManager(['options' => ['fetch_order' => 'desc']]))->make([
-                'host' => $account->mail_host,
-                'port' => $account->mail_port ?: 993,
-                'encryption' => $account->mail_encryption === 'none' ? false : ($account->mail_encryption ?: 'ssl'),
-                'validate_cert' => true,
-                'username' => $account->mail_username,
-                'password' => $account->mail_password,
-                'protocol' => 'imap',
-                'timeout' => 8,
-            ]);
+            $client = (new ClientManager(['options' => ['fetch_order' => 'desc']]))->make($config);
             $client->connect();
 
             return $client;
         } catch (Throwable $e) {
+            // Bazı özel mail sunucuları (ör. durovmail.com) self-signed veya farklı hostname sertifikası kullanır.
+            if ($config['encryption'] !== false) {
+                try {
+                    $config['validate_cert'] = false;
+                    $client = (new ClientManager(['options' => ['fetch_order' => 'desc']]))->make($config);
+                    $client->connect();
+
+                    return $client;
+                } catch (Throwable) {
+                    // İlk hatayı fırlat
+                }
+            }
+
             throw new GuardException('Posta kutusuna bağlanılamadı. Satıcıya haber ver.', 'imap_connect', $e);
         }
     }
@@ -135,7 +150,7 @@ class EmailCodeFetcher
     private function collectFromFolders(Client $client, Account $account, array $paths, bool $failOnFirst): array
     {
         $lookback = now()->subMinutes(config('guard.email_lookback_minutes'));
-        $senders = $account->senders() ?: [null];
+        $senders = array_map('strtolower', $account->senders());
         $messages = [];
         $seen = [];
 
@@ -154,60 +169,61 @@ class EmailCodeFetcher
                 continue;
             }
 
-            foreach ($senders as $sender) {
+            try {
+                // Bazı IMAP sunucuları (ör. Rambler) FROM aramasında alt alan adlarını
+                // ("epicgames.com" -> "noreply@acct-auth.epicgames.com") eşleştirmez.
+                // Bu yüzden klasörden son mailleri tek seferde çekip göndereni PHP'de süzeriz.
+                // IMAP SINCE gün bazında çalışır; dakika süzgeci pick() içinde.
+                $found = $folder->query()
+                    ->whereSince(Carbon::now()->subDay()->startOfDay())
+                    ->setFetchOrder('desc')
+                    ->leaveUnread()
+                    ->limit(self::PER_QUERY)
+                    ->get();
+            } catch (Throwable $e) {
+                if ($failOnFirst && $index === 0) {
+                    throw $e;
+                }
+
+                continue; // spam klasörü okunamazsa gelen kutusu yeter
+            }
+
+            foreach ($found as $message) {
+                $from = $this->fromAddress($message);
+                if ($senders && ! $this->fromMatches(strtolower($from), $senders)) {
+                    continue;
+                }
+
                 try {
-                    // IMAP SINCE gün bazında çalışır; dakika süzgeci pick() içinde.
-                    $query = $folder->query()
-                        ->whereSince(Carbon::now()->subDay()->startOfDay())
-                        ->setFetchOrder('desc')
-                        ->leaveUnread()
-                        ->limit(self::PER_QUERY);
-
-                    if ($sender) {
-                        $query->whereFrom($sender);
-                    }
-
-                    $found = $query->get();
-                } catch (Throwable $e) {
-                    if ($failOnFirst && $index === 0) {
-                        throw $e;
-                    }
-
-                    continue; // spam klasörü okunamazsa gelen kutusu yeter
+                    $date = $message->getDate()?->toDate();
+                } catch (Throwable) {
+                    $date = null; // tarihi bozuk mail
+                }
+                if (! $date) {
+                    continue;
                 }
 
-                foreach ($found as $message) {
-                    try {
-                        $date = $message->getDate()?->toDate();
-                    } catch (Throwable) {
-                        $date = null; // tarihi bozuk mail
-                    }
-                    if (! $date) {
-                        continue;
-                    }
-
-                    $received = Carbon::instance($date);
-                    if ($received->lt($lookback)) {
-                        continue;
-                    }
-
-                    $id = (string) $message->getMessageId() ?: $path.'#'.$message->getUid();
-                    if (isset($seen[$id])) {
-                        continue;
-                    }
-                    $seen[$id] = true;
-
-                    $messages[] = [
-                        'subject' => $this->decode((string) $message->getSubject()),
-                        'text' => $this->plainText(
-                            $message->hasTextBody() ? $message->getTextBody() : '',
-                            $message->hasHTMLBody() ? $message->getHTMLBody() : '',
-                        ),
-                        'from' => $this->fromAddress($message),
-                        'received_at' => $received,
-                        'folder' => $path,
-                    ];
+                $received = Carbon::instance($date);
+                if ($received->lt($lookback)) {
+                    continue;
                 }
+
+                $id = (string) $message->getMessageId() ?: $path.'#'.$message->getUid();
+                if (isset($seen[$id])) {
+                    continue;
+                }
+                $seen[$id] = true;
+
+                $messages[] = [
+                    'subject' => $this->decode((string) $message->getSubject()),
+                    'text' => $this->plainText(
+                        $message->hasTextBody() ? $message->getTextBody() : '',
+                        $message->hasHTMLBody() ? $message->getHTMLBody() : '',
+                    ),
+                    'from' => $from,
+                    'received_at' => $received,
+                    'folder' => $path,
+                ];
             }
         }
 

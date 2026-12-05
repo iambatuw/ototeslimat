@@ -64,9 +64,24 @@ class Game extends Model
      */
     public function wideUrl(): ?string
     {
+        foreach (['jpg', 'png', 'webp'] as $ext) {
+            $rel = "uploads/covers/wide/{$this->id}.{$ext}";
+            if (is_file(public_path($rel))) {
+                return asset($rel);
+            }
+        }
+
         $cover = $this->coverUrl();
         if ($cover && preg_match('#^(https://[^/]*steamstatic\.com/(?:store_item_assets/)?steam/apps/\d+/)#', $cover, $m)) {
             return $m[1].'header.jpg';
+        }
+
+        if ($this->cover && ! Str::startsWith($this->cover, ['https://', 'http://'])) {
+            $path = public_path($this->cover);
+            $info = is_file($path) ? @getimagesize($path) : false;
+            if ($info && $info[0] >= $info[1]) {
+                return $cover;
+            }
         }
 
         return null;

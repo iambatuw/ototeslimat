@@ -61,12 +61,18 @@ class QuickCodeController extends Controller
 
         // İlk kullanım: geçerlilik süresi şimdi başlar. Aynı anda iki istekte süre bir kez yazılır.
         if (! $key->redeemed_at) {
+            $chosenAccount = $key->pickBalancedAccount();
             $now = now();
-            ProductKey::whereKey($key->id)->whereNull('redeemed_at')->update([
+            $updated = ProductKey::whereKey($key->id)->whereNull('redeemed_at')->update([
+                'account_id' => $chosenAccount ? $chosenAccount->id : $key->account_id,
                 'redeemed_at' => $now,
                 'expires_at' => $key->valid_days ? $now->copy()->addDays($key->valid_days) : null,
                 'updated_at' => $now,
             ]);
+            if ($updated && $chosenAccount && $chosenAccount->id !== $key->account_id) {
+                $key->account_id = $chosenAccount->id;
+                $key->setRelation('account', $chosenAccount);
+            }
             Activity::log('key.redeemed', ['key' => $key, 'meta' => ['quick' => true]]);
         }
 

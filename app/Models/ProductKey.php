@@ -87,6 +87,30 @@ class ProductKey extends Model
             : $this->account_id === $account->id;
     }
 
+    /** Aynı oyuna bağlı birden fazla aktif hesap varsa en az yüklü olanı seçer. */
+    public function pickBalancedAccount(): ?Account
+    {
+        if ($this->isPackage() || ! $this->account || ! $this->account->game_id) {
+            return $this->account;
+        }
+
+        $query = Account::withoutGlobalScopes()
+            ->whereNull('deleted_at')
+            ->where('is_active', true)
+            ->where('platform', $this->account->platform)
+            ->where('game_id', $this->account->game_id);
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('accounts', 'owner_id') && isset($this->account->owner_id)) {
+            $query->where('owner_id', $this->account->owner_id);
+        }
+
+        return $query
+            ->withCount(['keys as redeemed_count' => fn ($q) => $q->withoutGlobalScopes()->whereNotNull('redeemed_at')])
+            ->orderBy('redeemed_count')
+            ->orderBy('id')
+            ->first() ?? $this->account;
+    }
+
     public static function findByCode(string $input): ?self
     {
         $body = KeyCode::normalize($input);

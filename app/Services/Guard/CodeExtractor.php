@@ -154,7 +154,7 @@ class CodeExtractor
         $before = strtolower(substr($slice, max(0, $offset - 12), min(12, $offset)));
         $after = strtolower(substr($slice, $offset + $length, 8));
 
-        return (bool) preg_match('/(?:no|nr|order|sipariş|ref|id|tel|phone|box|suite|ste|apt)[.:#\s]*$/u', $before)
-            || (bool) preg_match('/^\s?(?:tl|usd|eur|try|gb|mb|kb|ms)\b/u', $after);
+        return (bool) preg_match('/(?:no|nr|order|sipariş|ref|id|tel|phone|box|suite|ste|apt)[.:#\s]*$|[₫₺¥₹₽$€£]\s*$/u', $before)
+            || (bool) preg_match('/^\s?(?:tl|usd|eur|try|vnd|rub|gbp|uah|pln|cad|aud|brl|inr|jpy|krw|gb|mb|kb|ms)\b/u', $after);
     }
 }

@@ -106,7 +106,7 @@ return [
         'epic' => [
             'label' => 'Epic Games', 'group' => 'game', 'format' => 'digits6',
             'from' => ['epicgames.com'],
-            'anchors' => ['security code', 'verification code', 'sign-in code', 'two-factor', 'güvenlik kodu', 'doğrulama kodu', 'giriş kodu'],
+            'anchors' => ['your two-factor sign in code', 'two-factor sign in code', 'sign in code', 'security code', 'verification code', 'sign-in code', 'two-factor', 'güvenlik kodu', 'doğrulama kodu', 'giriş kodu'],
         ],
         'ea' => [
             'label' => 'EA', 'group' => 'game', 'format' => 'digits6',
@@ -261,5 +261,6 @@ return [
         'glorzomail.com' => ['host' => 'imap.firstmail.ltd', 'port' => 993, 'encryption' => 'ssl'],
         'microversemail.com' => ['host' => 'imap.firstmail.ltd', 'port' => 993, 'encryption' => 'ssl'],
         'fuhrenmail.com' => ['host' => 'mail.fuhrenmail.com', 'port' => 993, 'encryption' => 'ssl'],
+        'durovmail.com' => ['host' => 'mail.durovmail.com', 'port' => 993, 'encryption' => 'ssl'],
     ],
 ];

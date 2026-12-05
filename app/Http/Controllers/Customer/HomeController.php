@@ -78,7 +78,7 @@ class HomeController extends Controller
             return redirect()->route('home')->with('status', $key->targetTitle().' zaten hesabında.')->with('opened', $key->id);
         }
 
-        $chosenAccount = $this->pickBalancedAccount($key);
+        $chosenAccount = $key->pickBalancedAccount();
 
         // Aynı anda iki kişi denese bile yalnızca biri alabilir.
         $now = now();
@@ -141,30 +141,6 @@ class HomeController extends Controller
         $message = 'İsteğin satıcına gitti. Onaylayınca bu sayfadan yeniden kod alabilirsin.';
 
         return $request->expectsJson() ? response()->json(['message' => $message]) : back()->with('status', $message);
-    }
-
-    /** Aynı oyuna bağlı birden fazla aktif hesap varsa en az yüklü olanı seçer. */
-    private function pickBalancedAccount(ProductKey $key): ?Account
-    {
-        if ($key->isPackage() || ! $key->account || ! $key->account->game_id) {
-            return $key->account;
-        }
-
-        $query = Account::withoutGlobalScopes()
-            ->whereNull('deleted_at')
-            ->where('is_active', true)
-            ->where('platform', $key->account->platform)
-            ->where('game_id', $key->account->game_id);
-
-        if (\Illuminate\Support\Facades\Schema::hasColumn('accounts', 'owner_id') && isset($key->account->owner_id)) {
-            $query->where('owner_id', $key->account->owner_id);
-        }
-
-        return $query
-            ->withCount(['keys as redeemed_count' => fn ($q) => $q->withoutGlobalScopes()->whereNotNull('redeemed_at')])
-            ->orderBy('redeemed_count')
-            ->orderBy('id')
-            ->first() ?? $key->account;
     }
 
     /** Paket anahtarında listeden bir hesap seçer. Seçim geri alınmaz. */
